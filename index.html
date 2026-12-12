@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16324F">
+<meta name="description" content="تطبيق تعليمي تفاعلي لمقرر الخرسانة المسلحة — من الاستاتيكا إلى تصميم الكمرات والقواعد.">
+<title>الخرسانة المسلحة — RC Lab</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2316324F'/%3E%3Cpath d='M6 24h20M8 24V12h16v12M16 12V6' stroke='%23E76F2E' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   Structural Swiss Grid — نظام التصميم
+   Swiss Modernist × Structural Engineering × Minimal Color Blocking
+   ══════════════════════════════════════════════════════════════ */
+@font-face{font-family:'Inter';src:url('lib/fonts/Inter-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter';src:url('lib/fonts/Inter-Bold.woff2') format('woff2');font-weight:700;font-variation-settings:"wght" 700;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url('lib/fonts/IBMPlexSans-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url('lib/fonts/IBMPlexSans-Bold.woff2') format('woff2');font-weight:700;font-variation-settings:"wght" 700;font-display:swap}
+@font-face{font-family:'IBM Plex Sans Arabic';src:url('lib/fonts/IBMPlexSansArabic-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Sans Arabic';src:url('lib/fonts/IBMPlexSansArabic-Bold.woff2') format('woff2');font-weight:700;font-variation-settings:"wght" 700;font-display:swap}
+
+:root{
+  --bg:#F2F1ED; --text:#17202A; --navy:#16324F; --orange:#E76F2E; --gray:#A7ADB4; --white:#FFFFFF;
+  --bg-alt:#E6E4DD;  /* الظل الفاتح لتناوب مستطيلات العوالم */
+  --sans:'Inter','IBM Plex Sans Arabic','IBM Plex Sans','Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;
+  --u:8px; --rule:1px solid var(--gray); --rule-navy:1px solid var(--navy);
+  --shadow:0 1px 2px rgba(23,32,42,.02);
+  --ok:#1E7A54; --bad:#B4342A; --warn:#8A6A12;
+  --fs:1; --maxw:1120px;
+}
+html[data-theme="dark"]{
+  --bg:#101418; --text:#E8E9E6; --navy:#8FB4DA; --gray:#3A424B; --white:#171B20;
+  --bg-alt:#1A1F26;
+  --ok:#4DBF8E; --bad:#E4796C; --warn:#D8B54A;
+  --rule:1px solid var(--gray); --rule-navy:1px solid var(--navy);
+}
+html[data-contrast="high"]{ --gray:#5A6169; --text:#000; --navy:#0B1B2B; --orange:#C24E10; }
+html[data-theme="dark"][data-contrast="high"]{ --gray:#7A828B; --text:#FFF; --navy:#BBD8F5; }
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:calc(16px * var(--fs))}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--sans);
+  font-size:.95rem; line-height:1.75; min-height:100vh;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+img,svg{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:0}
+button{background:none;border:none;cursor:pointer}
+a{color:var(--navy)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ─── الشريط العلوي: شبكة RC-04 | 04 / 12 ─── */
+.topbar{
+  position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:var(--rule-navy);
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:calc(var(--u)*1);
+  padding:calc(var(--u)*1) calc(var(--u)*2);min-height:56px;
+}
+.topbar .code{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;color:var(--orange);border:1px solid var(--orange);padding:2px 6px}
+.topbar .mid{font-size:.8rem;color:var(--text);opacity:.85;text-align:center;font-family:var(--mono)}
+.topbar .end{display:flex;gap:calc(var(--u)*1);align-items:center;font-family:var(--mono);font-size:.8rem}
+.iconbtn{width:32px;height:32px;display:grid;place-items:center;border:1px solid transparent}
+.iconbtn:hover{border:var(--rule)}
+.dot-sep{color:var(--gray)}
+
+/* ─── الحاوية ─── */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:calc(var(--u)*2) calc(var(--u)*2) calc(var(--u)*6)}
+.screen{animation:fadeSlide .28s cubic-bezier(.2,.7,.3,1) both}
+@keyframes fadeSlide{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+html[dir="rtl"] .screen{animation-name:fadeSlideRTL}
+@keyframes fadeSlideRTL{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
+/* ─── العناوين والأرقام الكبيرة ─── */
+.h1{font-size:clamp(1.5rem,5.2vw,2.6rem);line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.h2{font-size:clamp(1.1rem,3.4vw,1.5rem);font-weight:700;line-height:1.3}
+.h3{font-size:1rem;font-weight:700}
+.lead{font-size:1rem;opacity:.9;max-width:62ch}
+.bignum{font-family:var(--mono);font-size:clamp(2.6rem,12vw,5rem);line-height:.9;font-weight:700;color:var(--navy);letter-spacing:-.04em}
+.bignum--acc{color:var(--orange)}
+.kicker{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+.rule{height:1px;background:var(--gray);border:0;margin:calc(var(--u)*2) 0}
+.rule--navy{background:var(--navy)}
+
+/* ─── الأزرار ─── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--u)*1);
+  border:var(--rule-navy);color:var(--navy);background:transparent;
+  padding:calc(var(--u)*1.5) calc(var(--u)*2.5);font-size:.9rem;font-weight:600;
+  transition:background .18s ease,color .18s ease,transform .18s ease;min-height:44px;
+}
+.btn:hover{background:var(--navy);color:var(--bg)}
+.btn:active{transform:translateY(1px)}
+.btn--cta{background:var(--orange);border-color:var(--orange);color:#fff;border-radius:4px}
+.btn--cta:hover{background:#cf5c1f;border-color:#cf5c1f;color:#fff}
+.btn--ghost{border-color:var(--gray);color:var(--text)}
+.btn--ghost:hover{background:var(--gray);color:var(--text)}
+.btn--sm{padding:calc(var(--u)*.75) calc(var(--u)*1.5);min-height:36px;font-size:.82rem}
+.btn--block{width:100%}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btnrow{display:flex;gap:calc(var(--u)*1);flex-wrap:wrap}
+
+/* ─── البطاقات والقوائم ─── */
+.card{border:var(--rule);background:var(--white);padding:calc(var(--u)*2)}
+.card--navy{border:var(--rule-navy)}
+.stack{display:grid;gap:calc(var(--u)*2)}
+.stack-t{display:grid;gap:calc(var(--u)*1)}
+.row{display:flex;align-items:center;gap:calc(var(--u)*1);flex-wrap:wrap}
+.row-b{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1)}
+.grid-2{display:grid;grid-template-columns:1fr;gap:calc(var(--u)*2)}
+@media(min-width:760px){.grid-2{grid-template-columns:1fr 1fr}}
+.grid-3{display:grid;grid-template-columns:repeat(2,1fr);gap:calc(var(--u)*1)}
+@media(min-width:760px){.grid-3{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1100px){.grid-3{grid-template-columns:repeat(4,1fr)}}
+
+.chip{font-family:var(--mono);font-size:.72rem;border:1px solid var(--gray);padding:2px 8px;color:var(--text);opacity:.8}
+.chip--acc{border-color:var(--orange);color:var(--orange);opacity:1}
+.chip--ok{border-color:var(--ok);color:var(--ok);opacity:1}
+.chip--bad{border-color:var(--bad);color:var(--bad);opacity:1}
+.chip--warn{border-color:var(--warn);color:var(--warn);opacity:1}
+
+.bar{height:6px;background:transparent;border:1px solid var(--gray);position:relative;overflow:hidden}
+.bar>i{position:absolute;inset:0 auto 0 0;background:var(--navy);width:0;transition:width .35s ease}
+.bar>i.acc{background:var(--orange)}
+.bar>i.ok{background:var(--ok)}
+
+/* ─── شجرة العوالم ─── */
+.world{border:var(--rule);background:var(--white);padding:calc(var(--u)*2);display:grid;gap:calc(var(--u)*1)}
+/* تناوب: مستطيل فاتح وآخر أغمق (يتبدّل مع الوضع الليلي) */
+.world:nth-of-type(odd){background:var(--white)}
+.world:nth-of-type(even){background:var(--bg-alt)}
+.world__head{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*2);align-items:start}
+.world__meta{display:grid;gap:4px}
+.lvl{display:grid;grid-template-columns:auto 1fr auto;gap:calc(var(--u)*1.5);align-items:center;
+  padding:calc(var(--u)*1.25) 0;border-top:var(--rule)}
+.lvl:first-child{border-top:0}
+.lvl__n{font-family:var(--mono);font-size:.85rem;color:var(--gray);min-width:38px}
+.lvl__t{font-size:.92rem}
+.lvl__s{display:flex;gap:6px;align-items:center}
+.lvl[data-state="locked"]{opacity:.45}
+.lvl[data-state="passed"] .lvl__t{font-weight:700}
+.treegrid{display:grid;gap:calc(var(--u)*2)}
+@media(min-width:980px){.treegrid{grid-template-columns:1fr 1fr}}
+
+/* ─── الدرس ─── */
+.lesson__fig{border:var(--rule);background:var(--white);padding:calc(var(--u)*1)}
+.lesson__fig svg{width:100%;height:auto;max-height:280px}
+.step{display:grid;gap:calc(var(--u)*1.5);animation:fadeSlide .3s ease both}
+.eq{font-family:var(--mono);font-size:1.02rem;background:var(--white);border:var(--rule);
+  padding:calc(var(--u)*1.5) calc(var(--u)*2);overflow-x:auto;text-align:center;line-height:2}
+.note{border-right:3px solid var(--orange);padding:calc(var(--u)*1) calc(var(--u)*1.5);
+  background:var(--white);font-size:.86rem;opacity:.9}
+.dots{display:flex;gap:6px;justify-content:center;padding:calc(var(--u)*1) 0}
+.dots i{width:8px;height:8px;border:1px solid var(--gray);display:block}
+.dots i.on{background:var(--navy);border-color:var(--navy)}
+.dots i.now{background:var(--orange);border-color:var(--orange)}
+
+/* الرموز التفاعلية */
+.sym{color:var(--orange);border-bottom:1px dotted var(--orange);cursor:pointer;
+  font-family:var(--mono);padding:0 1px;transition:background .15s ease}
+.sym:hover,.sym:focus{background:color-mix(in srgb,var(--orange) 14%,transparent)}
+.quiz-mode .sym{color:inherit;border-bottom:none;cursor:default;pointer-events:none;background:none}
+/* أرقام الأمثلة القابلة للمس */
+.num{cursor:pointer;color:var(--navy);border-bottom:1px dashed var(--navy);border-radius:2px;
+  padding:0 1px;transition:background .15s}
+.num:hover,.num:focus-visible{background:color-mix(in srgb,var(--navy) 14%,transparent);outline:none}
+html[data-theme="dark"] .num{color:#CFE0F2;border-bottom-color:#CFE0F2}
+.quiz-mode .num{color:inherit;border-bottom:none;cursor:default;pointer-events:none;background:none}
+
+/* ─── الاختبار ─── */
+.qhead{display:grid;grid-template-columns:auto 1fr auto;gap:calc(var(--u)*1);align-items:center;
+  font-family:var(--mono);font-size:.78rem;color:var(--gray)}
+.qtext{font-size:1.05rem;line-height:1.9}
+.opts{display:grid;gap:calc(var(--u)*1)}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*1.5);align-items:center;text-align:right;
+  border:var(--rule);background:var(--white);padding:calc(var(--u)*1.5);font-size:.95rem;
+  transition:border-color .15s ease,background .15s ease;min-height:52px}
+.opt:hover{border-color:var(--navy)}
+.opt__k{font-family:var(--mono);font-size:.8rem;color:var(--gray);border:1px solid var(--gray);width:26px;height:26px;display:grid;place-items:center;flex:none}
+.opt[data-sel="1"]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.opt[data-state="ok"]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--white))}
+.opt[data-state="ok"] .opt__k{border-color:var(--ok);color:var(--ok)}
+.opt[data-state="bad"]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--white))}
+.opt[data-state="bad"] .opt__k{border-color:var(--bad);color:var(--bad)}
+.opt[data-hint="1"]{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.numinput{font-family:var(--mono);font-size:1.1rem;border:var(--rule-navy);background:var(--white);
+  padding:calc(var(--u)*1.5);width:100%;text-align:center;direction:ltr}
+.pairs{display:grid;gap:calc(var(--u)*1)}
+.pairrow{display:grid;grid-template-columns:1fr auto 1fr;gap:calc(var(--u)*1);align-items:center}
+.slotbox{border:var(--rule);background:var(--white);padding:calc(var(--u)*1);font-size:.88rem;text-align:center;min-height:44px;display:grid;place-items:center}
+.slotbox[data-fill="1"]{border-color:var(--navy)}
+.fb{border-top:var(--rule);margin-top:calc(var(--u)*2);padding-top:calc(var(--u)*1.5);display:grid;gap:calc(var(--u)*1)}
+.fb__top{display:flex;align-items:center;gap:calc(var(--u)*1);font-weight:700}
+.fb.ok .fb__top{color:var(--ok)} .fb.bad .fb__top{color:var(--bad)}
+.acc{border:var(--rule);background:var(--white)}
+.acc__h{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--u)*1.25) calc(var(--u)*1.5);font-weight:600;font-size:.9rem;width:100%;text-align:right}
+.acc__b{padding:0 calc(var(--u)*1.5) calc(var(--u)*1.5);display:none;gap:calc(var(--u)*1);border-top:var(--rule);margin-top:0;padding-top:calc(var(--u)*1.5)}
+.acc[data-open="1"] .acc__b{display:grid}
+.acc__b p{font-size:.88rem;line-height:1.9}
+.acc__b b{color:var(--navy)}
+.timer{height:4px;background:transparent;border:1px solid var(--gray);position:relative;overflow:hidden}
+.timer>i{position:absolute;inset:0 auto 0 0;background:var(--orange);width:100%}
+
+/* ─── النتيجة ─── */
+.score{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*2);align-items:center;
+  border:var(--rule-navy);padding:calc(var(--u)*2);background:var(--white)}
+.stat{display:grid;gap:2px}
+.stat b{font-family:var(--mono);font-size:1.15rem}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.heat div{aspect-ratio:1;border:1px solid var(--gray);display:grid;place-items:center;font-family:var(--mono);font-size:.7rem}
+.heat div[data-s="ok"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.heat div[data-s="mid"]{background:var(--warn);border-color:var(--warn);color:#fff}
+.heat div[data-s="low"]{background:var(--bad);border-color:var(--bad);color:#fff}
+html[data-theme="dark"] .heat div[data-s="ok"]{color:#08120D}
+html[data-theme="dark"] .heat div[data-s="mid"]{color:#14100A}
+html[data-theme="dark"] .heat div[data-s="low"]{color:#1A0B09}
+/* الوضع الداكن: نص داكن على أي خلفية فاتحة تظهر من البيانات */
+html[data-theme="dark"] .chip--ok{color:var(--ok);border-color:var(--ok)}
+html[data-theme="dark"] .chip--warn{color:var(--warn);border-color:var(--warn)}
+html[data-theme="dark"] .chip{color:var(--text);border-color:var(--gray)}
+
+/* ─── بطاقة الشرح (Bottom Sheet / Tooltip) ─── */
+.sheet{position:fixed;inset:0;z-index:80;display:none}
+.sheet[data-open="1"]{display:block}
+.sheet__bd{position:absolute;inset:0;background:rgba(23,32,42,.35);animation:fade .18s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet__pn{position:absolute;inset:auto 0 0 0;background:var(--bg);border-top:2px solid var(--navy);
+  padding:calc(var(--u)*2) calc(var(--u)*2) calc(var(--u)*3);animation:up .22s cubic-bezier(.2,.7,.3,1) both;
+  max-height:82vh;overflow:auto}
+@keyframes up{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
+@media(min-width:900px){
+  .sheet__pn{inset:auto auto auto 50%;transform:translateX(50%);width:520px;right:auto;bottom:auto;top:12vh;
+    border:var(--rule-navy);animation:fadeSlide .2s ease both}
+  .sheet__pn::after{content:''}
+}
+.sheet__x{position:absolute;top:8px;left:8px;width:36px;height:36px;display:grid;place-items:center;border:var(--rule)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*1) calc(var(--u)*1.5);font-size:.88rem}
+.kv dt{font-family:var(--mono);color:var(--gray);font-size:.78rem}
+.kv dd{opacity:.95}
+
+/* ─── الشارات ─── */
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1)}
+@media(min-width:700px){.badges{grid-template-columns:repeat(4,1fr)}}
+.badge{border:var(--rule);padding:calc(var(--u)*1.5);text-align:center;display:grid;gap:4px;background:var(--white)}
+.badge[data-on="0"]{opacity:.4}
+.badge__i{font-size:1.6rem;line-height:1}
+.badge__n{font-size:.75rem;font-weight:600}
+.badge__d{font-size:.66rem;opacity:.7;line-height:1.5}
+
+/* ─── شاشة البداية ─── */
+.splash{position:fixed;inset:0;z-index:90;background:#F2F1ED;
+  color:#17202A;display:grid;grid-template-rows:1fr auto;padding:calc(var(--u)*3)}
+/* البداية تبقى فاتحة في كل الوضعيات من أجل وضوح البيانات */
+.splash .logo .lg-ink,.splash .logo .lg-txt{fill:#17202A}
+.splash .logo .lg-mid{fill:#535352}
+.splash .logo .lg-blob{fill:#686D6D}
+.splash .logo{filter:none !important}
+html[data-theme="dark"] .splash{background:#F2F1ED;color:#17202A}
+html[data-theme="dark"] .splash .logo{filter:none !important}
+.splash__c{display:grid;place-content:center;gap:calc(var(--u)*2);text-align:center}
+.splash__meta{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;opacity:.85;animation:fadeIn .6s .5s ease both}
+
+/* ─── الشعار (RCC · REINFORCED CONCRETE) ─── */
+.logo{display:block;margin:0 auto}
+.logo .lg-ink{fill:var(--text)}
+.logo .lg-mid{fill:#535352}
+.logo .lg-blob{fill:#686D6D}
+.logo .lg-red{fill:#E02727}
+.logo .lg-txt{fill:var(--text);font-family:var(--sans);font-weight:700}
+html[data-theme="dark"] .logo .lg-mid{fill:#7C848C}
+html[data-theme="dark"] .logo .lg-blob{fill:var(--bg)}
+html[data-theme="dark"] .logo .lg-red{fill:#FF6B5E}
+html[data-contrast="high"] .logo .lg-mid{fill:#3A3A38}
+html[data-contrast="high"] .logo .lg-blob{fill:#4A4A48}
+/* هالة بيضاء تُبرز الشعار على الخلفية الداكنة */
+html[data-theme="dark"] .logo{filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 4px rgba(255,255,255,.33))}
+html[data-theme="dark"] .brandmark{filter:drop-shadow(0 0 1px rgba(255,255,255,.85))}
+html[data-theme="dark"][data-contrast="high"] .logo .lg-mid{fill:#BFC5CB}
+html[data-theme="dark"][data-contrast="high"] .logo .lg-blob{fill:var(--bg)}
+
+/* ─── شاشة البداية ─── */
+.hero{display:grid;justify-items:center;gap:calc(var(--u)*1);text-align:center;
+  padding:calc(var(--u)*1) 0 calc(var(--u)*2)}
+.steps3{display:grid;gap:calc(var(--u)*1.5);grid-template-columns:1fr}
+@media(min-width:640px){.steps3{grid-template-columns:repeat(3,1fr)}}
+.step3{border:var(--rule);background:var(--white);padding:calc(var(--u)*1.5);display:grid;gap:4px}
+.step3 .n{font-family:var(--mono);font-size:.75rem;color:var(--orange);letter-spacing:.12em}
+.step3 .t{font-weight:700}
+.step3 .d{font-size:.8rem;opacity:.8;line-height:1.6}
+.trackmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;color:var(--gray)}
+/* المطابقة: تمييز الوصل */
+.opt[data-sel="1"]{border-color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy);background:color-mix(in srgb,var(--navy) 8%,var(--white))}
+.opt[data-paired="1"]{border-color:var(--navy);opacity:.6}
+.opt[data-paired="1"] .opt__k{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.mstat{border:var(--rule);border-right:3px solid var(--navy);padding:6px 10px;font-family:var(--mono);font-size:.8rem;
+  min-height:36px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--white)}
+.mstat i{font-style:normal;color:var(--navy);font-weight:700}
+.mstat .dot{color:var(--gray)}
+.fb.skip .fb__top{color:var(--gray)}
+.brandmark{width:24px;height:auto;flex:0 0 auto}
+.splash h1{font-size:clamp(1.3rem,5.4vw,2.1rem);font-weight:700;line-height:1.3;animation:fadeIn .6s ease both}
+.splash p{opacity:.9;font-size:.95rem;animation:fadeIn .6s .35s ease both}
+.splash .btn{animation:fadeIn .6s .7s ease both}
+.splash__card{border:var(--rule);background:var(--white);padding:calc(var(--u)*2);display:grid;gap:6px;
+  text-align:center;animation:fadeIn .6s .5s ease both}
+.splash__stats{display:grid;grid-template-columns:repeat(2,1fr);gap:calc(var(--u)*1);
+  font-family:var(--mono);font-size:.78rem;animation:fadeIn .6s .6s ease both}
+.splash__stats div{border:var(--rule);padding:6px 8px;text-align:center;background:var(--white)}
+.splash__stats b{display:block;font-size:1.05rem;color:var(--navy)}
+.splash__foot{display:grid;gap:2px;text-align:center;animation:fadeIn .6s .8s ease both}
+.splash__dev{font-size:.92rem;opacity:.92}
+.splash__dev b{color:var(--navy)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ─── رسوم متحركة وظيفية للرسوم ─── */
+/* ألوان الرسوم عبر أصناف CSS (وليس var() داخل سمات العرض — لا تعمل في كل المتصفحات) */
+.fig{display:block}
+.fig .f-gray{fill:var(--gray)}      .fig .s-gray{stroke:var(--gray)}
+.fig .f-navy{fill:var(--navy)}      .fig .s-navy{stroke:var(--navy)}
+.fig .f-text{fill:var(--text)}      .fig .s-text{stroke:var(--text)}
+.fig .f-orange{fill:var(--orange)}  .fig .s-orange{stroke:var(--orange)}
+.fig .f-bg{fill:var(--bg)}          .fig .f-white{fill:var(--white)}   .fig .s-white{stroke:var(--white)}
+.fig text{font-family:var(--sans)}
+.fig .t-mono{font-family:var(--mono)}
+.fig .t-sans{font-family:var(--sans)}
+.anim-draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.1s .15s cubic-bezier(.3,.8,.3,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.anim-beam{animation:beamIn .5s ease both}
+@keyframes beamIn{from{transform:scaleX(.2);opacity:0}to{transform:none;opacity:1}}
+.anim-load{animation:loadDown .7s .35s ease both}
+@keyframes loadDown{from{transform:translateY(-26px);opacity:0}to{transform:none;opacity:1}}
+.anim-sup{animation:supIn .45s .55s ease both}
+@keyframes supIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.anim-floor{animation:beamIn .5s ease both}
+.anim-col{animation:beamIn .5s .12s ease both}
+.anim-roof{animation:draw 1s .5s ease forwards;stroke-dasharray:600;stroke-dashoffset:600}
+
+/* ─── إعدادات ─── */
+.field{display:grid;gap:6px;border-bottom:var(--rule);padding-bottom:calc(var(--u)*1.5)}
+.field label{font-size:.86rem;font-weight:600}
+.seg{display:flex;border:var(--rule-navy)}
+.seg button{flex:1;padding:calc(var(--u)*1);font-size:.85rem;border-left:var(--rule-navy)}
+.seg button:last-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--bg)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);
+  border:var(--rule);padding:calc(var(--u)*1.25) calc(var(--u)*1.5);background:var(--white)}
+.switch button{font-family:var(--mono);font-size:.8rem;border:1px solid var(--gray);padding:2px 10px}
+.switch button[aria-pressed="true"]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+
+/* ─── تنبيهات ─── */
+.toast{position:fixed;bottom:calc(var(--u)*2);left:50%;transform:translateX(-50%);z-index:95;
+  background:var(--text);color:var(--bg);padding:calc(var(--u)*1.25) calc(var(--u)*2);font-size:.85rem;
+  border-radius:4px;animation:up .2s ease both;max-width:90vw}
+.toast[data-kind="ok"]{background:var(--ok)} .toast[data-kind="bad"]{background:var(--bad)}
+
+.empty{text-align:center;padding:calc(var(--u)*4) calc(var(--u)*2);color:var(--gray);font-size:.9rem}
+.footer{border-top:var(--rule);margin-top:calc(var(--u)*4);padding-top:calc(var(--u)*2);
+  font-size:.74rem;color:var(--gray);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* ─── تقليل الحركة ─── */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0 !important;transition-duration:.001ms !important}
+}
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{
+  animation-duration:.001ms !important;animation-delay:0 !important;transition-duration:.001ms !important
+}
+</style>
+</head>
+<body>
+<div class="topbar" id="topbar" hidden>
+  <span id="tbBrand" style="display:flex;align-items:center"></span>
+  <span class="code" id="tbCode">RC-00</span>
+  <span class="mid" id="tbMid">00 / 30</span>
+  <span class="end">
+    <span id="tbXp" class="mono" title="النقاط">0 XP</span>
+    <button class="iconbtn" data-act="go" data-to="tree" aria-label="الخريطة" title="الخريطة">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h6M3 12h6M3 18h6M15 6h6M15 12h6M15 18h6"/><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg>
+    </button>
+    <button class="iconbtn" data-act="go" data-to="profile" aria-label="الملف" title="الملف">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+    </button>
+    <button class="iconbtn" data-act="go" data-to="settings" aria-label="الإعدادات" title="الإعدادات">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+    </button>
+  </span>
+</div>
+<main class="wrap" id="app" role="main"></main>
+
+<!-- بطاقة الشرح التفاعلي -->
+<div class="sheet" id="sheet" data-open="0" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet__bd" data-act="sheet-close"></div>
+  <div class="sheet__pn" id="sheetPanel" role="document"></div>
+</div>
+
+<script>
+"use strict";
+/* ══════════════════════════════════════════════════════════════
+   RC Lab — تطبيق الخرسانة المسلحة
+   1) أدوات مساعدة  2) التخزين (localStorage + IndexedDB)  3) تحميل البيانات
+   4) الحالة والمنطق التعليمي  5) الموجّه
+   ══════════════════════════════════════════════════════════════ */
+
+/* ─────────── 1) أدوات ─────────── */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const DAY = 864e5, HOUR = 36e5;
+const APP_NAME = "RCC Lab";
+const APP_VERSION = "1.0.3";
+const APP_DEV = "م. بلال فضل";
+const APP_DEV_LINE = "تصميم وتطوير: " + APP_DEV + " + AI";
+const APP_REVIEWER = "د. عبدالكريم القادري";
+const APP_REVIEW_LINE = "مراجعة: " + APP_REVIEWER;
+const APP_PHONE = "00967-777410332";
+const SKIP_MAX_PASS = 3;          // أقصى عدد أسئلة يمكن تخطّيها مع بقاء المستوى مجتازًا
+const now = () => Date.now();
+const pad2 = n => String(n).padStart(2, "0");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+/** نص عادي ⟶ نص غني: يُفلت النص ثم يغلّف الأرقام التي لها شرح في map — لا HTML في البيانات */
+function richNums(text, map) {
+  const s = String(text == null ? "" : text);
+  if (!s) return "";
+  if (!map || !Object.keys(map).length) return esc(s);
+  const isN = c => c >= "0" && c <= "9";
+  const isW = c => !!c && /[A-Za-z_\u0600-\u06FF]/.test(c);
+  let out = "", i = 0;
+  while (i < s.length) {
+    const ch = s.charAt(i), prev = i ? s.charAt(i - 1) : " ";
+    if (isN(ch) && !isW(prev) && prev !== ".") {
+      let j = i;
+      while (j < s.length && (isN(s.charAt(j)) || s.charAt(j) === ",")) j++;
+      if (s.charAt(j) === "." && isN(s.charAt(j + 1))) { j++; while (j < s.length && isN(s.charAt(j))) j++; }
+      const tok = s.slice(i, j);
+      const v = parseFloat(tok.replace(/,/g, ""));
+      const why = isNaN(v) ? null : (map[String(v)] || map[tok] || null);
+      if (why) {
+        out += '<span class="num" data-n="' + esc(tok) + '" data-why="' + esc(why) +
+               '" tabindex="0" role="button" aria-label="رقم: اضغط لمعرفة مصدره">' + esc(tok) + '</span>';
+      } else out += esc(tok);
+      i = j;
+    } else { out += esc(ch); i++; }
+  }
+  return out;
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function pickN(arr, n) { return shuffle(arr).slice(0, n); }
+function fmtDate(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + "/" + pad2(d.getMonth() + 1) + "/" + pad2(d.getDate());
+}
+function fmtDur(ms) {
+  const s = Math.max(0, Math.round(ms / 1000)), m = Math.floor(s / 60);
+  return m > 0 ? m + " د " + pad2(s % 60) + " ث" : s + " ث";
+}
+function numFmt(v, d) { const r = Math.round(v * Math.pow(10, d || 1)) / Math.pow(10, d || 1); return String(r); }
+function fmtNum(v) {
+  if (v == null || isNaN(v)) return "—";
+  const a = Math.abs(v);
+  if (a !== 0 && (a >= 1e9 || a < 1e-4)) return v.toExponential(3);
+  return String(Math.round(v * 1e9) / 1e9);
+}
+
+/* ─────────── 2) التخزين: IndexedDB + localStorage (+ ذاكرة بديلة) ─────────── */
+const MemStore = {};
+const LS = {
+  ok: (function () { try { localStorage.setItem("__rc", "1"); localStorage.removeItem("__rc"); return true; } catch (e) { return false; } })(),
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return MemStore[k] || null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { MemStore[k] = v; return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} delete MemStore[k]; }
+};
+const DB_NAME = "rc-lab", DB_STORE = "kv";
+let _idb = null;
+function idbOpen() {
+  return new Promise(res => {
+    if (_idb) return res(_idb);
+    let req;
+    try { req = indexedDB.open(DB_NAME, 1); } catch (e) { return res(null); }
+    req.onupgradeneeded = () => { try { req.result.createObjectStore(DB_STORE); } catch (e) {} };
+    req.onsuccess = () => { _idb = req.result; res(_idb); };
+    req.onerror = () => res(null);
+    setTimeout(() => res(null), 700);
+  });
+}
+async function idbSet(k, v) {
+  const db = await idbOpen(); if (!db) return;
+  try {
+    const tx = db.transaction(DB_STORE, "readwrite");
+    tx.objectStore(DB_STORE).put(v, k);
+  } catch (e) {}
+}
+async function idbGet(k) {
+  const db = await idbOpen(); if (!db) return null;
+  return new Promise(res => {
+    try {
+      const tx = db.transaction(DB_STORE, "readonly");
+      const r = tx.objectStore(DB_STORE).get(k);
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => res(null);
+    } catch (e) { res(null); }
+  });
+}
+
+/* ─────────── 3) تحميل البيانات (fetch ثم مرآة JS ليعمل بدون سيرفر) ─────────── */
+const DATA_FILES = ["worlds.json", "lessons.json", "explanations.json", "symbols.json",
+  "badges.json", "glossary.json", "materials.json", "codes.json", "placement.json"];
+const Data = {
+  cache: {},
+  async get(name) {
+    if (this.cache[name]) return this.cache[name];
+    let obj = null;
+    try {
+      const r = await fetch("lib/data/" + name, { cache: "no-cache" });
+      if (r.ok) obj = await r.json();
+    } catch (e) { obj = null; }
+    if (!obj) obj = await this.mirror(name);
+    this.cache[name] = obj || {};
+    return this.cache[name];
+  },
+  mirror(name) {
+    return new Promise(res => {
+      const s = document.createElement("script");
+      s.src = "lib/data/" + name.replace(/\.json$/, ".js");
+      s.onload = () => res((window.__RC_FB__ && window.__RC_FB__[name]) || null);
+      s.onerror = () => res(null);
+      document.head.appendChild(s);
+    });
+  },
+  /** أسئلة عالم محدّد (تحميل كسول) */
+  async worldQuestions(worldId) {
+    const key = "questions/" + worldId.toLowerCase() + ".json";
+    return await Data.get(key);
+  },
+  async questionById(id) {
+    const lid = id.split("-")[0];
+    const w = "W" + lid.charAt(1);
+    const bank = await Data.worldQuestions(w) || {};
+    const list = bank[lid] || [];
+    return list.find(q => q.id === id) || null;
+  }
+};
+
+/* ─────────── 4) الحالة ─────────── */
+const STORE_KEY = "rclab.state.v1";
+const INTERVALS = [1, 3, 7, 21, 60];          // أيام: 1 → 3 → 7 → 21 → 60
+const ERROR_RESCHEDULE = [HOUR, DAY, 3 * DAY]; // 1 ساعة → 1 يوم → 3 أيام
+const PASS = 0.8, HARD_MIN = 3;
+
+function defaultState() {
+  return {
+    v: 1, created: now(),
+    profile: { name: "", track: null, onboarded: false, splashShown: false },
+    placement: null,             // {m1,m2,start,level,date,detail}
+    levels: {},                  // id -> {state,best,attempts,history,box,nextReview,errors,firstTry}
+    xp: 0, badges: {}, streak: { count: 0, last: null, days: [] },
+    review: { date: null, done: [] },
+    settings: { theme: "light", fontScale: 1, highContrast: false, motion: true, symbols: true, sound: true },
+    stats: {
+      answered: 0, correct: 0, quizzes: 0, timeSpent: 0, fast: 0, perfectLevels: 0,
+      hardOk: 0, reviews: 0, symbols: 0, lessonsRead: [], noSkip: [], skipped: 0, bestStreak: 0
+    },
+    log: []
+  };
+}
+
+const State = {
+  s: defaultState(),
+  async boot() {
+    let loaded = null;
+    try { loaded = await idbGet("state"); } catch (e) {}
+    if (!loaded) {
+      try { const raw = LS.get(STORE_KEY); if (raw) loaded = JSON.parse(raw); } catch (e) {}
+    }
+    if (loaded && loaded.v === 1) this.s = Object.assign(defaultState(), loaded);
+    this.applySettings();
+    return this.s;
+  },
+  save() {
+    try { LS.set(STORE_KEY, JSON.stringify(this.s)); } catch (e) {}
+    idbSet("state", this.s);
+  },
+  reset() {
+    this.s = defaultState();
+    try { LS.del(STORE_KEY); } catch (e) {}
+    idbSet("state", this.s);
+    this.applySettings();
+  },
+  applySettings() {
+    const st = this.s.settings || {};
+    document.documentElement.setAttribute("data-theme", st.theme || "light");
+    document.documentElement.setAttribute("data-contrast", st.highContrast ? "high" : "normal");
+    document.documentElement.setAttribute("data-motion", st.motion ? "on" : "off");
+    document.documentElement.style.setProperty("--fs", String(st.fontScale || 1));
+    document.body.classList.toggle("no-sym", !st.symbols);
+  },
+  level(id) {
+    if (!this.s.levels[id]) {
+      this.s.levels[id] = { state: "locked", best: 0, attempts: [], history: [], box: 0, nextReview: 0, errors: 0, firstTry: false };
+    }
+    return this.s.levels[id];
+  },
+  addXp(n) { this.s.xp = Math.max(0, Math.round(this.s.xp + n)); },
+  log(txt) { this.s.log.unshift({ t: now(), txt }); this.s.log = this.s.log.slice(0, 60); }
+};
+
+/* ─────────── 5) المنطق التعليمي ─────────── */
+const Worlds = {
+  idx: null,
+  async load() {
+    if (this.idx) return this.idx;
+    const d = await Data.get("worlds.json");
+    this.idx = d;
+    this.list = d.worlds || [];
+    this.levels = d.levels || {};
+    this.order = this.list.map(w => w.levels.map(l => l.id)).reduce((a, b) => a.concat(b), []);
+    return d;
+  },
+  levelInfo(id) { return (this.levels && this.levels[id]) || { id: id, title: id, track: "both" }; },
+  worldOf(id) { return "W" + id.charAt(1); },
+  /** العوالم الظاهرة حسب المسار */
+  visible() {
+    const track = State.s.profile.track || "civil";
+    return (this.list || []).filter(w => track === "civil" || w.track !== "civil");
+  },
+  nextOf(id) {
+    const track = State.s.profile.track || "civil";
+    const visibleIds = this.visible().map(w => w.levels.map(l => l.id)).reduce((a, b) => a.concat(b), []);
+    const i = visibleIds.indexOf(id);
+    return i >= 0 && i < visibleIds.length - 1 ? visibleIds[i + 1] : null;
+  }
+};
+
+const Prog = {
+  /** هل المستوى متاح؟ أول مستوى متاح دائمًا + ما بعد المجتاز */
+  isOpen(id) {
+    const l = State.level(id);
+    if (l.state === "passed" || l.state === "shaky") return true;
+    const order = Worlds.order;
+    const i = order.indexOf(id);
+    if (i <= 0) return true;
+    const prev = order[i - 1];
+    const lp = State.level(prev);
+    return lp.state === "passed" || lp.state === "shaky";
+  },
+  unlockNext(id) {
+    const n = Worlds.nextOf(id);
+    if (n && State.level(n).state === "locked") { State.level(n).state = "open"; }
+  },
+  setStart(levelId) {
+    const l = State.level(levelId);
+    if (l.state === "locked") l.state = "open";
+  },
+  worldProgress(worldId) {
+    const w = (Worlds.list || []).find(x => x.id === worldId);
+    if (!w) return { done: 0, total: 0, pct: 0 };
+    let done = 0;
+    w.levels.forEach(l => { const st = State.level(l.id).state; if (st === "passed" || st === "shaky") done++; });
+    return { done: done, total: w.levels.length, pct: Math.round(done / w.levels.length * 100) };
+  },
+  due() {
+    const t = now();
+    return Object.keys(State.s.levels)
+      .filter(id => { const l = State.s.levels[id]; return (l.state === "passed" || l.state === "shaky") && (l.nextReview || 0) <= t; })
+      .sort((a, b) => (State.s.levels[a].nextReview || 0) - (State.s.levels[b].nextReview || 0));
+  }
+};
+
+const RANKS = [
+  { min: 0, name: "طالب" }, { min: 500, name: "مساعد" }, { min: 1500, name: "مصمم" },
+  { min: 3000, name: "مهندس" }, { min: 6000, name: "مهندس أول" }, { min: 12000, name: "خبير" }
+];
+const rankOf = xp => RANKS.slice().reverse().find(r => xp >= r.min) || RANKS[0];
+
+const Badges = {
+  list: [],
+  async load() { this.list = (await Data.get("badges.json")) || []; return this.list; },
+  grant(id) {
+    if (State.s.badges[id]) return false;
+    State.s.badges[id] = now();
+    const b = this.list.find(x => x.id === id);
+    if (b) { Toast.show("شارة جديدة: " + b.icon + " " + b.name, "ok"); Snd.badge(); }
+    return true;
+  },
+  /** تقييم الشارات (90 شارة) بعد كل حدث */
+  eval(ctx) {
+    const s = State.s, st = s.stats;
+    const passed = id => { const l = State.level(id); return l.state === "passed" || l.state === "shaky"; };
+    const done = id => {
+      const w = (Worlds.list || []).find(x => x.id === id);
+      return !!w && w.levels.every(l => passed(l.id));
+    };
+    const C = {
+      levels: Worlds.order.filter(passed).length,
+      totalLevels: Worlds.order.length || 30,
+      xp: s.xp || 0,
+      streak: s.streak.count || 0,
+      days: (s.streak.days || []).length,
+      acc: st.answered ? (st.correct / st.answered * 100) : 0,
+      answered: st.answered || 0,
+      fast: st.fast || 0,
+      hardOk: st.hardOk || 0,
+      reviews: st.reviews || 0,
+      perfect: st.perfectLevels || 0,
+      symbols: st.symbols || 0,
+      lessons: (st.lessonsRead || []).length,
+      combo: st.bestStreak || 0,
+      attempts: st.quizzes || 0,
+      firstTry: Object.keys(s.levels).filter(k => s.levels[k].firstTry).length,
+      hours: (st.timeSpent || 0) / 36e5,
+      noSkip: (st.noSkip || []).length >= 1,
+      world: done,
+      lv: passed,
+      allWorlds: (Worlds.visible() || []).length > 0 &&
+                 (Worlds.visible() || []).every(w => w.levels.every(l => passed(l.id))),
+      trackDone: t => {
+        const ws = (Worlds.list || []).filter(w => (t === "civil" ? true : w.track !== "civil"));
+        return ws.length > 0 && ws.every(w => w.levels.every(l => passed(l.id)));
+      }
+    };
+    if (s.placement) this.grant("B01");   // الخطوة الأولى
+    if (C.levels >= 1) this.grant("B02");   // أول مستوى
+    if (C.lessons >= 1) this.grant("B03");   // أول درس
+    if (C.levels >= 3) this.grant("B04");   // 3 مستويات
+    if (C.levels >= 5) this.grant("B05");   // 5 مستويات
+    if (C.levels >= 10) this.grant("B06");   // 10 مستويات
+    if (C.levels >= 15) this.grant("B07");   // 15 مستويات
+    if (C.levels >= 20) this.grant("B08");   // 20 مستويات
+    if (C.levels >= 25) this.grant("B09");   // 25 مستويات
+    if (C.levels >= 15) this.grant("B10");   // نصف الخريطة
+    if (C.levels >= C.totalLevels) this.grant("B11");   // خريطة كاملة
+    if (C.xp >= 100) this.grant("B12");   // 100 XP
+    if (C.xp >= 250) this.grant("B13");   // 250 XP
+    if (C.xp >= 500) this.grant("B14");   // 500 XP
+    if (C.xp >= 1000) this.grant("B15");   // 1,000 XP
+    if (C.xp >= 2000) this.grant("B16");   // 2,000 XP
+    if (C.xp >= 3500) this.grant("B17");   // 3,500 XP
+    if (C.xp >= 5000) this.grant("B18");   // 5,000 XP
+    if (C.xp >= 7500) this.grant("B19");   // 7,500 XP
+    if (C.xp >= 10000) this.grant("B20");   // 10,000 XP
+    if (C.streak >= 3) this.grant("B21");   // سلسلة 3 أيام
+    if (C.streak >= 7) this.grant("B22");   // سلسلة 7 أيام
+    if (C.streak >= 14) this.grant("B23");   // سلسلة 14 يومًا
+    if (C.streak >= 21) this.grant("B24");   // سلسلة 21 يومًا
+    if (C.streak >= 30) this.grant("B25");   // سلسلة 30 يومًا
+    if (C.streak >= 60) this.grant("B26");   // سلسلة 60 يومًا
+    if (C.streak >= 100) this.grant("B27");   // سلسلة 100 يوم
+    if (C.answered >= 50 && C.acc >= 70) this.grant("B28");   // دقة 70%
+    if (C.answered >= 50 && C.acc >= 80) this.grant("B29");   // دقة 80%
+    if (C.answered >= 50 && C.acc >= 90) this.grant("B30");   // دقة 90%
+    if (C.answered >= 50 && C.acc >= 95) this.grant("B31");   // دقة 95%
+    if (C.fast >= 10) this.grant("B32");   // 10 إجابة سريعة
+    if (C.fast >= 25) this.grant("B33");   // 25 إجابة سريعة
+    if (C.fast >= 50) this.grant("B34");   // 50 إجابة سريعة
+    if (C.fast >= 100) this.grant("B35");   // 100 إجابة سريعة
+    if (C.hardOk >= 10) this.grant("B36");   // 10 من الصعبة
+    if (C.hardOk >= 25) this.grant("B37");   // 25 من الصعبة
+    if (C.hardOk >= 50) this.grant("B38");   // 50 من الصعبة
+    if (C.hardOk >= 100) this.grant("B39");   // 100 من الصعبة
+    if (C.world('W0')) this.grant("B40");   // عالم 00
+    if (C.world('W1')) this.grant("B41");   // عالم 01
+    if (C.world('W2')) this.grant("B42");   // عالم 02
+    if (C.world('W3')) this.grant("B43");   // عالم 03
+    if (C.world('W4')) this.grant("B44");   // عالم 04
+    if (C.world('W5')) this.grant("B45");   // عالم 05
+    if (C.world('W6')) this.grant("B46");   // عالم 06
+    if (C.allWorlds) this.grant("B47");   // كل العوالم
+    if (C.reviews >= 1) this.grant("B48");   // 1 مراجعة
+    if (C.reviews >= 5) this.grant("B49");   // 5 مراجعة
+    if (C.reviews >= 10) this.grant("B50");   // 10 مراجعة
+    if (C.reviews >= 25) this.grant("B51");   // 25 مراجعة
+    if (C.reviews >= 50) this.grant("B52");   // 50 مراجعة
+    if (C.perfect >= 1) this.grant("B53");   // 1 مستوى كامل
+    if (C.perfect >= 5) this.grant("B54");   // 5 مستوى كامل
+    if (C.perfect >= 10) this.grant("B55");   // 10 مستوى كامل
+    if (C.perfect >= 20) this.grant("B56");   // 20 مستوى كامل
+    if (C.symbols >= 10) this.grant("B57");   // 10 رمزًا
+    if (C.symbols >= 25) this.grant("B58");   // 25 رمزًا
+    if (C.symbols >= 50) this.grant("B59");   // 50 رمزًا
+    if (C.lessons >= 10) this.grant("B60");   // 10 درسًا
+    if (C.lessons >= 25) this.grant("B61");   // 25 درسًا
+    if (C.lessons >= 50) this.grant("B62");   // 50 درسًا
+    if (C.combo >= 5) this.grant("B63");   // تتابع 5
+    if (C.combo >= 10) this.grant("B64");   // تتابع 10
+    if (C.combo >= 15) this.grant("B65");   // تتابع 15
+    if (C.combo >= 20) this.grant("B66");   // تتابع 20
+    if (C.answered >= 50) this.grant("B67");   // 50 سؤال
+    if (C.answered >= 100) this.grant("B68");   // 100 سؤال
+    if (C.answered >= 250) this.grant("B69");   // 250 سؤال
+    if (C.answered >= 500) this.grant("B70");   // 500 سؤال
+    if (C.answered >= 1000) this.grant("B71");   // 1,000 سؤال
+    if (C.firstTry >= 3) this.grant("B72");   // 3 من أول مرة
+    if (C.firstTry >= 5) this.grant("B73");   // 5 من أول مرة
+    if (C.firstTry >= 10) this.grant("B74");   // 10 من أول مرة
+    if (C.hours >= 0.5) this.grant("B75");   // نصف ساعة تعلم
+    if (C.hours >= 2) this.grant("B76");   // ساعتان تعلم
+    if (C.hours >= 5) this.grant("B77");   // 5 ساعات تعلم
+    if (C.days >= 7) this.grant("B78");   // 7 يوم نشاط
+    if (C.days >= 14) this.grant("B79");   // 14 يوم نشاط
+    if (C.days >= 30) this.grant("B80");   // 30 يوم نشاط
+    if (C.days >= 50) this.grant("B81");   // 50 يوم نشاط
+    if (C.trackDone('civil')) this.grant("B82");   // ختم المدني
+    if (C.trackDone('arch')) this.grant("B83");   // ختم المعماري
+    if (C.lv('L4.4')) this.grant("B84");   // مصمّم كمرات
+    if (C.world('W4')) this.grant("B85");   // خبير خرسانة
+    if (C.world('W5')) this.grant("B86");   // مصمّم أعمدة
+    if (C.lv('L6.4')) this.grant("B87");   // مشروع متكامل
+    if (C.symbols >= 100) this.grant("B88");   // قارئ رموز
+    if (C.noSkip) this.grant("B89");   // لا تخطّي
+    if (C.levels >= C.totalLevels && C.xp >= 10000 && C.allWorlds) this.grant("B90");   // ختم الإتقان
+  }
+};
+
+const BADGE_CATS = {
+  start: "البداية", levels: "المستويات", xp: "النقاط", streak: "الأيام المتتالية",
+  days: "الأيام النشطة", acc: "الدقة", fast: "السرعة", hard: "الأسئلة الصعبة",
+  worlds: "العوالم", review: "المراجعة", perfect: "الإتقان", syms: "الرموز",
+  lessons: "الدروس", combo: "التتابع", answered: "الأسئلة المجابة",
+  firsttry: "من أول محاولة", time: "زمن التعلم", track: "المسار", special: "شارات خاصة"
+};
+
+/* ─────────── 6) الموجّه ─────────── */
+const Router = {
+  async go(route, opts) {
+    const target = "#/" + route;
+    if (location.hash === target) { await this.render(opts); return; }
+    location.hash = target;   // يستدعي hashchange → render
+  },
+  parse() {
+    const h = (location.hash || "#/tree").replace(/^#\/?/, "");
+    const parts = h.split("/").filter(Boolean);
+    return { name: parts[0] || "tree", arg: parts[1] || null, sub: parts[2] || null };
+  },
+  async render(opts) {
+    const r = this.parse();
+    const app = $("#app");
+    const bar = $("#topbar");
+    if (typeof Session !== "undefined") Session.stopTimer();   // لا مؤقت يركض خارج شاشة السؤال
+    document.body.classList.remove("quiz-mode");
+    if (r.name === "splash") { bar.hidden = true; }
+    else { bar.hidden = false; }
+    const screens = UI;
+    const key = String(r.name || "").toLowerCase();
+    const fn = screens[r.name] || screens[key] ||
+      screens[Object.keys(screens).filter(k => k.toLowerCase() === key)[0]] || screens.tree;
+    app.innerHTML = '<div class="screen" id="screen"></div>';
+    const host = $("#screen");
+    await fn(host, r, opts || {});
+    Topbar.update(r);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+};
+
+const Topbar = {
+  update(r) {
+    const codeEl = $("#tbCode"), midEl = $("#tbMid"), xpEl = $("#tbXp");
+    let code = "RC-00", mid = "";
+    if (r.name === "lesson" || r.name === "quiz" || r.name === "result") {
+      const lid = r.arg;
+      const info = Worlds.levelInfo(lid);
+      code = info.code || "RC-0" + (lid.charAt(1) || 0);
+      const idx = Worlds.order.indexOf(lid) + 1;
+      const total = Worlds.order.length || 30;
+      mid = pad2(idx) + " / " + pad2(total);
+    } else if (r.name === "placement") { code = "RC-PL"; mid = "اختبار تحديد المستوى"; }
+    else if (r.name === "review") { code = "RC-RV"; mid = "المراجعة اليومية"; }
+    else if (r.name === "profile") { code = "RC-PR"; mid = "الملف"; }
+    else if (r.name === "settings") { code = "RC-ST"; mid = "الإعدادات"; }
+    else { code = "RC-MAP"; mid = "خريطة العوالم"; }
+    codeEl.textContent = code; midEl.textContent = mid;
+    xpEl.textContent = State.s.xp.toLocaleString("en-US") + " XP";
+  }
+};
+
+/* ─────────── 7) تنبيهات ─────────── */
+/* ─── الأصوات الرسمية البسيطة (Web Audio — بلا أي ملف خارجي) ─── */
+const Snd = {
+  ctx: null,
+  on() { return !!State.s.settings.sound; },
+  init() {
+    if (!this.on()) return;
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    } catch (e) { this.ctx = null; }
+  },
+  /** نغمة مفردة: تردد، مدة، نوع موجة، شدة، تأخير */
+  tone(freq, dur, type, gain, delay) {
+    if (!this.on() || !this.ctx) return;
+    try {
+      const t0 = this.ctx.currentTime + (delay || 0);
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(gain || 0.05, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.18));
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(t0); o.stop(t0 + (dur || 0.18) + 0.03);
+    } catch (e) { /* الصوت تحسين وليس وظيفة */ }
+  },
+  tap()   { this.tone(520, 0.05, "sine", 0.030); },
+  tick()  { this.tone(700, 0.06, "sine", 0.032); },
+  ok()    { this.tone(659, 0.10, "sine", 0.050); this.tone(988, 0.14, "sine", 0.042, 0.09); },
+  bad()   { this.tone(311, 0.15, "triangle", 0.045); this.tone(233, 0.18, "triangle", 0.035, 0.09); },
+  skip()  { this.tone(392, 0.07, "sine", 0.028); },
+  badge() { [784, 988, 1319].forEach((f, i) => this.tone(f, 0.13, "sine", 0.040, i * 0.07)); },
+  level() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.16, "sine", 0.045, i * 0.085)); },
+  done()  { [523, 784].forEach((f, i) => this.tone(f, 0.14, "sine", 0.045, i * 0.10)); }
+};
+addEventListener("pointerdown", function once() { Snd.init(); removeEventListener("pointerdown", once); }, { once: true });
+// إتاحة لوحة المفاتيح: Enter/مسافة على الرموز والأرقام القابلة للمس
+addEventListener("keydown", function (ev) {
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  const sym = t.closest(".sym"), num = t.closest(".num");
+  if (!sym && !num) return;
+  if (document.body.classList.contains("quiz-mode")) return;
+  ev.preventDefault();
+  if (sym && State.s.settings.symbols) openSym(sym);
+  else if (num) openNum(num);
+});
+
+const Toast = {
+  show(msg, kind) {
+    const old = $(".toast"); if (old) old.remove();
+    const d = document.createElement("div");
+    d.className = "toast"; d.setAttribute("data-kind", kind || "");
+    d.textContent = msg; document.body.appendChild(d);
+    setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 220); }, 2200);
+  }
+};
+
+/* ─────────── 8) بنك الأسئلة: سحب جلسة ─────────── */
+const Bank = {
+  async loadLevel(levelId) {
+    const w = Worlds.worldOf(levelId);
+    const data = await Data.worldQuestions(w) || {};
+    return data[levelId] || [];
+  },
+  /** يسحب 15 سؤالًا: 5 سهل + 6 متوسط + 4 صعب، بلا تكرار خلال آخر 3 محاولات */
+  async drawSession(levelId, plan) {
+    const all = await this.loadLevel(levelId);
+    const st = State.level(levelId);
+    plan = plan || { easy: 5, medium: 6, hard: 4 };
+    // تدرّج الاستبعاد: آخر 3 محاولات → آخر 2 → آخر محاولة → بلا استبعاد
+    const hist = st.history || [];
+    const out = [];
+    for (const diff of ["easy", "medium", "hard"]) {
+      const byDiff = all.filter(q => q.diff === diff);
+      let chosen = [];
+      for (let k = 3; k >= 0 && !chosen.length; k--) {
+        const recent = {};
+        hist.slice(0, k).forEach(set => (set || []).forEach(id => { recent[id] = 1; }));
+        const pool = byDiff.filter(q => !recent[q.id]);
+        if (pool.length >= (plan[diff] || 0)) chosen = pickN(pool, plan[diff]);
+        else if (k === 0) chosen = pickN(byDiff, plan[diff]);
+      }
+      out.push.apply(out, chosen);
+    }
+    const want = (plan.easy || 0) + (plan.medium || 0) + (plan.hard || 0);
+    let list = shuffle(out);
+    if (list.length < want) {
+      const have = {};
+      list.forEach(q => { have[q.id] = 1; });
+      list = list.concat(pickN(all.filter(q => !have[q.id]), want - list.length));
+    }
+    // ترتيب الخيارات عشوائيًا
+    list = list.map(q => this.shuffleQuestion(q));
+    return list;
+  },
+  shuffleQuestion(q) {
+    const c = JSON.parse(JSON.stringify(q));
+    if (c.type === "mcq" && Array.isArray(c.options)) {
+      const idx = c.options.map((_, i) => i);
+      const sh = shuffle(idx);
+      c.options = sh.map(i => c.options[i]);
+      c.correct = sh.indexOf(c.correct);
+    } else if (c.type === "multi" && Array.isArray(c.options)) {
+      const idx = c.options.map((_, i) => i);
+      const sh = shuffle(idx);
+      c.options = sh.map(i => c.options[i]);
+      c.correct = c.correct.map(i => sh.indexOf(i));
+    } else if (c.type === "order" && Array.isArray(c.options)) {
+      const idx = c.options.map((_, i) => i);
+      const sh = shuffle(idx);
+      c.options = sh.map(i => c.options[i]);
+      c.correct = c.correct.map(orig => sh.indexOf(orig));
+    } else if (c.type === "matching" && c.extra && c.extra.pairs) {
+      c.extra.pairs = shuffle(c.extra.pairs);
+    }
+    return c;
+  },
+  async forPlacement(ids) {
+    const out = [];
+    for (const id of ids) {
+      const q = await Data.questionById(id);
+      if (q) out.push(this.shuffleQuestion(q));
+    }
+    return out;
+  }
+};
+
+/* ─────────── 9) الجلسة (الاختبار / المراجعة) ─────────── */
+const Session = {
+  cur: null,
+  start(levelId, questions, mode, opts) {
+    this.cur = {
+      level: levelId, qs: questions, i: 0, mode: mode || "quiz",
+      answers: [], started: now(), perStart: now(), streak: 0, bestStreak: 0,
+      xp: 0, timed: !!(opts && opts.timed), perQ: (opts && opts.seconds) || 0,
+      timerId: null, fast: 0, reviewBox: !!((opts || {}).review)
+    };
+    return this.cur;
+  },
+  q() { return this.cur ? this.cur.qs[this.cur.i] : null; },
+  /** تسجيل إجابة: يرجع {ok, xp, bonus} */
+  /** تخطّي السؤال: بلا نقاط ولا يُحتسب في النسبة */
+  skip() {
+    const s = this.cur, q = s.qs[s.i];
+    const dt = now() - s.perStart;
+    s.answers.push({ id: q.id, ok: false, skipped: true, diff: q.diff, type: q.type, ms: dt, xp: 0 });
+    s.skipped = (s.skipped || 0) + 1;
+    s.streak = 0;
+    State.s.stats.skipped = (State.s.stats.skipped || 0) + 1;
+    return { ok: false, xp: 0, mult: [], ms: dt, skipped: true };
+  },
+  answer(ok, meta) {
+    const s = this.cur, q = s.qs[s.i];
+    let xp = 0, mult = [];
+    const dt = now() - s.perStart;
+    if (ok) {
+      xp = q.xp || 10;
+      if (s.mode !== "review" && dt <= (q.type === "numeric" || q.type === "steps" ? 45000 : 25000)) { xp *= 1.5; mult.push("×1.5 سرعة"); }
+      s.streak++;
+      s.bestStreak = Math.max(s.bestStreak, s.streak);
+      if (s.streak >= 5 && s.streak % 5 === 0) { xp *= 2; mult.push("×2 سلسلة"); }
+      if (dt < 10000) { s.fast++; State.s.stats.fast++; }
+      if (s.mode === "review") { xp = Math.round((q.xp || 10) * 2); mult = ["×2 مراجعة"]; }
+    } else {
+      s.streak = 0;
+    }
+    xp = Math.round(xp);
+    s.answers.push({ id: q.id, ok: !!ok, diff: q.diff, type: q.type, ms: dt, xp: xp, meta: meta || null });
+    s.xp += xp;
+    State.s.stats.answered++;
+    if (ok) {
+      State.s.stats.correct++;
+      if (q.diff === "hard") State.s.stats.hardOk = (State.s.stats.hardOk || 0) + 1;
+    }
+    if (s.bestStreak > (State.s.stats.bestStreak || 0)) State.s.stats.bestStreak = s.bestStreak;
+    return { ok: ok, xp: xp, mult: mult, ms: dt };
+  },
+  next() { if (!this.cur) return false; this.cur.i++; this.cur.perStart = now(); return this.cur.i < this.cur.qs.length; },
+  stopTimer() { if (this.cur && this.cur.timerId) { clearInterval(this.cur.timerId); this.cur.timerId = null; } },
+  summary() {
+    const s = this.cur, a = s.answers;
+    const graded = a.filter(x => !x.skipped);          // المُتخطّاة لا تُحتسب
+    const skipped = a.length - graded.length;
+    const correct = graded.filter(x => x.ok).length;
+    const hard = graded.filter(x => x.diff === "hard");
+    const hardOk = hard.filter(x => x.ok).length;
+    const base = graded.length || 1;
+    const ratio = correct / base;
+    const okSkips = skipped <= SKIP_MAX_PASS;
+    return {
+      total: s.qs.length, graded: graded.length, skipped: skipped, correct: correct,
+      pct: Math.round(ratio * 100),
+      xp: s.xp, hardOk: hardOk, hardTotal: hard.length,
+      passed: ratio >= PASS && hardOk >= HARD_MIN && okSkips,
+      shaky: ratio >= PASS && hardOk < HARD_MIN && okSkips,
+      tooManySkips: !okSkips,
+      ms: now() - s.started, mode: s.mode, level: s.level, fast: s.fast
+    };
+  }
+};
+/* ══════════════════════════════════════════════════════════════
+   RC Lab — الشاشات والتفاعل
+   ══════════════════════════════════════════════════════════════ */
+const UI = {};
+
+/* ─────────── شاشة البداية (Splash 4s) ─────────── */
+/* ─────────── الشعار: RCC · REINFORCED CONCRETE ─────────── */
+/* الألوان عبر أصناف CSS (.lg-*) لتتبدّل مع الثيم — لا ألوان ثابتة في السمات */
+function logoSVG(h, cls) {
+  var w = (h * 223.99 / 297.73).toFixed(1);
+  return '<svg class="logo ' + (cls || "") + '" width="' + w + '" height="' + h + '" ' +
+    'viewBox="0 0 223.99 297.73" xmlns="http://www.w3.org/2000/svg" role="img" ' +
+    'aria-label="RC Lab — الخرسانة المسلحة">' +
+    /* الهيكل الخرساني */
+    '<path class="lg-ink" d="M112.72,208.44c-33.02-4.85-82.34,9.67-107.63-5.56C-10.2-28.06,6.25-7.67,220.39,9.77c-13.42,114.33,56.24,227.45-107.67,198.67Zm-104.07-4.27c242.81-4.65,210.97,58.37,207.67-195.67C-20.35,15.06,2.65-47.89,8.65,204.17Z"/>' +
+    '<path class="lg-mid" d="M217.21,22.8c-.29-4.77-.59-9.53-.88-14.3,2.71,4.62,1.19,9.5,.88,14.3Z"/>' +
+    '<path class="lg-ink" d="M24.34,57.34c-23.25-11.34,31.56,1.49,28.88-9.85,1.06-9.05-3.55-23.74,2.31-29.85,8.56,6.53-4.3,30.35,6.47,34.62,35.08,4.04,27.93-5.68,29.76-33.98,17.47,17.74-18.94,39.62,33.45,33.99,12.49-1.3-3.87-34.05,8.53-34.01,3.91,9.12-4.88,30.7,5.44,33.97,8.45-2.38,26.22,5.15,29.52-4.02-.98-6.64-.57-45.51,5.15-23.69-5.45,38.68,9.02,22.73,33.51,29.54-12.69,10.8-48.51-15.19-29.83,34.89,5.02-.42,40.84-1.4,25.77,4.8-14.71,2.21-34.44-7.39-29.8,15.65,2.95,12.33,28.32-2,33.69,7.7-25.92,7.67-37.68-10.71-33.68,29.97,3.18,12.01,27.63-2.12,33.82,6.9-30.79,9.06-37.01-10.55-33.59,35.3-5.95,21.7-5.78-22.14-5.02-28.07-2-10.19-21.23-2.21-29.47-4.74-10.2-3.98-.22,59.46-9.77,32.9,1.41-30.09,3.58-35.92-29.23-32.92-12.37,4.71,2.44,31.81-6.74,39.32-9.9-24.29,12.33-45.23-30.33-39.34-12.35-3.19,1.44,52.54-9.85,35.26,1.6-49.24,.11-28.49-35.13-37.68,24.87-9.85,39.72,12.26,35-30.66,.07-3.25-1.13-4.39-4.36-4.32-5.86,.52-44.62,1.54-24.81-5.35,11.05-.88,35.17,6.61,28.88-11.67,6.99-17.15-28.89-1.75-34.73-10.55,7.06-8.88,30.56,4.64,35.03-6.5,3.08-25.54-2.53-32.84-28.83-27.59Zm33.51,15.27c-5.05,22.37,12.96,16.22,28.52,16.97,8.42-.86,8.12-31.77,.76-33.2-15.37,1.67-32.87-6.53-29.28,16.23Zm53.64,78.89c15.24-.03,19.05,1.59,18.11-15.27q0-17.23-17.38-17.21c-24.28-7.63-23.72,41.2-.73,32.49Zm39.02-.01c23.31,4.98,17.75-11.72,18.2-28.33-38.37-24.87-49.23,35.25-18.2,28.33Zm-38.11-62.57c5.31-1.39,17.33,3.79,17.26-4.56-2.52-7.78,5.54-27.1-5.23-27.9-14.36,2.16-34.92-7.11-28.52,16.04-.18,16.47-.08,16.47,16.49,16.43Zm39.09,.04c21.89,4.8,16.67-11.44,17.3-27.08,.47-10.3-12.74-3.33-18.8-4.82-15.44,.06-15.44,.01-15.45,15.17q-.02,16.74,16.95,16.72Zm-77.08,62.55c15.15,.04,16.97,.69,16.53-15.26q.04-17.23-17.08-17.23-15.78,0-15.8,15.9-.03,16.59,16.35,16.59Zm38.93-57.68c-17.11-4.6-25.18,11.28-13.14,20.3,8.5-2.41,26.04,5.07,29.48-4.25,1.46-16.78-.33-16.09-16.34-16.06Zm38.34,.02c-5.67,.86-20.53-3.37-17,6.44,.98,4.61-4.02,12.11,3.56,13.42,31.88,10.04,47.11-21.52,13.45-19.85Zm-77.85-.02c-17.42-3.86-21.18,11.33-12.21,20.3,34.41,7.27,43.67-21.41,12.21-20.3Z"/>' +
+    /* الركام */
+    '<path class="lg-blob" d="M134.67,189.09c-1.6-30.14-3.06-35.63,29.51-32.67,14.77,27.9,2.32,37.25-29.51,32.67Z"/>' +
+    '<path class="lg-blob" d="M95.96,189.31c-1.41-29.95-3.58-35.96,29.24-32.88,14.29,28.34,2.96,37.18-29.24,32.88Z"/>' +
+    '<path class="lg-blob" d="M58.21,189.22c-.99-28.64-4.49-36.14,28.02-32.77,17.09,20.33-.7,40.04-28.02,32.77Z"/>' +
+    '<path class="lg-blob" d="M23.84,119.21c26.95-2.69,32.32,.01,29.36,27.82-23.87,15.72-33.73-.88-29.36-27.82Z"/>' +
+    '<path class="lg-blob" d="M24.06,156.61c30.91-4.31,31.06,4.69,28.92,32.65-32.58,3.42-30-3.39-28.92-32.65Z"/>' +
+    '<path class="lg-blob" d="M129.33,24.43c3.66,28.02-2.46,30.06-29.09,27.85-16.57-23.77,3.72-32.07,29.09-27.85Z"/>' +
+    '<path class="lg-blob" d="M168.39,24.56c3.07,29.7-1.28,29.23-29.22,27.67-16.68-25.59,2.71-31.07,29.22-27.67Z"/>' +
+    '<path class="lg-blob" d="M24.34,57.34c26.41-5.2,31.84,1.98,28.83,27.59-23.79,14.51-33.56-1.3-28.83-27.59Z"/>' +
+    '<path class="lg-blob" d="M173.71,189.25c-1.66-26.86-2.91-37.19,27.77-32.55,1.39,26.7,2.7,36.87-27.77,32.55Z"/>' +
+    '<path class="lg-blob" d="M90.6,24.58c3.63,27.57-2.19,29.95-28.61,27.68-15.59-21.99,4.97-32.64,28.61-27.68Z"/>' +
+    '<path class="lg-blob" d="M201.42,151.32c-26.96,3.11-30.41-1.39-27.88-27.99,23.34-15.82,32.46,2.44,27.88,27.99Z"/>' +
+    '<path class="lg-blob" d="M201.28,88.75c-26.47,2.99-30.5-1.15-27.72-27.58,24.75-16.07,31.19,1.71,27.72,27.58Z"/>' +
+    '<path class="lg-blob" d="M52.88,24.53c3.65,27.88-2.58,30.08-29.08,27.49-2.83-27.38,2.55-30.29,29.08-27.49Z"/>' +
+    '<path class="lg-blob" d="M201.66,52.01c-26.43,2.9-31.06-.72-27.82-27.5,26.44-3.09,30.32,1.17,27.82,27.5Z"/>' +
+    '<path class="lg-blob" d="M23.99,93.98c8.11,1.93,34.06-6.32,28.89,8.01-.86,4.04,4.65,11.15-3.89,11.88-18.53,1.96-29.01,1.34-24.99-19.89Z"/>' +
+    '<path class="lg-blob" d="M201.15,113.92c-7.88-2.18-25.66,5.41-27.67-4.52-4.96-26.66,38.12-19.58,27.67,4.52Z"/>' +
+    '<path class="lg-blob" d="M91.75,18.29c.5,1.39,.65,2.77-.16,4.11-.77-1.4-.88-2.78,.16-4.11Z"/>' +
+    '<path class="lg-blob" d="M133.87,22.41c-.82-1.35-.66-2.74-.15-4.14,1.04,1.34,.92,2.73,.15,4.14Z"/>' +
+    /* اللمسة الحمراء (شعار RCC) */
+    '<path class="lg-red" d="M57.84,72.61q0-16.17,16.15-16.15c5.27,1.4,17.32-3.79,17.56,4.24-2.45,8.26,5.43,26.83-5.19,28.89-15.56-.77-33.58,5.4-28.52-16.98Z"/>' +
+    '<path class="lg-blob" d="M111.49,151.5c-23,8.72-23.55-40.11,.73-32.48q17.39-.02,17.38,17.21c.94,16.86-2.87,15.25-18.11,15.27Z"/>' +
+    '<path class="lg-blob" d="M150.51,151.49c-31.34,6.72-19.77-53.19,18.21-28.32-.47,16.61,5.11,33.31-18.21,28.32Z"/>' +
+    '<path class="lg-blob" d="M112.4,88.92c-16.57,.04-16.67,.04-16.49-16.43-6.39-23.14,14.15-13.88,28.52-16.03,10.79,.79,2.69,20.12,5.23,27.89,.08,8.37-11.96,3.16-17.26,4.56Z"/>' +
+    '<path class="lg-blob" d="M151.48,88.95q-16.97,.03-16.95-16.71c.01-15.16,.01-15.12,15.45-15.17,6.06,1.47,19.27-5.46,18.8,4.82-.64,15.62,4.59,31.9-17.3,27.07Z"/>' +
+    '<path class="lg-blob" d="M74.41,151.51q-16.37,0-16.35-16.59,.02-15.9,15.8-15.9,17.12,0,17.08,17.23c.44,15.95-1.38,15.3-16.53,15.26Z"/>' +
+    '<path class="lg-blob" d="M113.34,93.83c16.01-.03,17.8-.72,16.34,16.05-3.42,9.33-20.97,1.83-29.47,4.25-12.03-9.03-3.98-24.9,13.14-20.3Z"/>' +
+    '<path class="lg-blob" d="M151.67,93.84c54.38,.72-19.9,45.62-17.01,6.44-3.51-9.81,11.33-5.56,17.01-6.44Z"/>' +
+    '<path class="lg-blob" d="M73.83,93.83c31.48-1.11,22.17,27.58-12.2,20.29-8.97-8.97-5.22-24.15,12.2-20.29Z"/>' +
+    /* النص */
+    '<text class="lg-txt" transform="translate(0 263.07)" font-size="69" letter-spacing="-1"><tspan x="0" y="0">RCC</tspan></text>' +
+    '<text class="lg-txt" transform="translate(4.84 284.45)" font-size="17.5" letter-spacing="0.4"><tspan x="0" y="0">REINFORCED CONCRETE</tspan></text>' +
+  '</svg>';
+}
+
+UI.splash = async function (host) {
+  await Worlds.load();
+  const doneLv = Worlds.order.filter(id => ["passed", "shaky"].indexOf(State.level(id).state) >= 0).length;
+  const hasProgress = doneLv > 0 || (State.s.xp || 0) > 0;
+  host.innerHTML =
+    '<div class="splash" id="splash">' +
+      '<div class="splash__c">' +
+        logoSVG(128) +
+        '<h1>الخرسانة المسلحة</h1>' +
+        '<p>من الاستاتيكا إلى تصميم الكمرات — تطبيق تعليمي تفاعلي يعمل بدون إنترنت</p>' +
+        '<div class="splash__stats">' +
+          '<div><b>7</b>عوالم</div>' +
+          '<div><b>30</b>مستوى</div>' +
+          '<div><b>1200</b>سؤال</div>' +
+          '<div><b>8</b>أنماط أسئلة</div>' +
+        '</div>' +
+        (hasProgress
+          ? '<div class="splash__card"><span class="kicker">تقدّمك المحفوظ</span>' +
+            '<span style="font-size:1.05rem"><b>' + doneLv + '</b> من ' + (Worlds.order.length || 30) + ' مستوى مجتاز</span>' +
+            '<span class="kicker">' + (State.s.xp || 0) + ' XP · ' + (State.s.streak.count || 0) + ' يوم متتالٍ</span></div>'
+          : '<div class="splash__card"><span class="kicker">ابدأ من حيث يلزمك</span>' +
+            '<span style="font-size:1rem">اختبار تحديد المستوى يضعك في المكان المناسب — نحو 5 دقائق.</span></div>') +
+      '</div>' +
+      '<div style="display:grid;gap:calc(var(--u)*1)">' +
+        '<div style="display:grid;place-items:center"><button class="btn btn--cta" data-act="splash-done">ادخل التطبيق</button></div>' +
+        '<div class="splash__foot">' +
+          '<span class="kicker">' + APP_NAME + ' · الإصدار ' + APP_VERSION + '</span>' +
+          '<span class="splash__dev">تصميم وتطوير: <b>' + APP_DEV + '</b> + AI</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  clearTimeout(UI._splashT);
+  UI._splashT = setTimeout(() => { if ($("#splash")) splashDone(); }, 3500);
+};
+function splashDone() {
+  clearTimeout(UI._splashT);
+  State.s.profile.splashShown = true; State.save();
+  const sp = $("#splash"); if (sp) sp.remove();
+  Router.go(State.s.profile.track ? "tree" : "start");
+}
+
+/* ─────────── اختيار المسار ─────────── */
+function trackStats(t) {
+  const list = (Worlds.list || []).filter(w => t === "civil" || w.track !== "civil");
+  const levels = list.reduce((a, w) => a + (w.levels ? w.levels.length : 0), 0);
+  return { worlds: list.length, levels: levels };
+}
+
+UI.start = async function (host) {
+  await Worlds.load();
+  const track = State.s.profile.track;
+  const doneLv = Worlds.order.filter(id => ["passed", "shaky"].indexOf(State.level(id).state) >= 0).length;
+
+  const howto = [
+    { n: "01", t: "اقرأ الدرس", d: "أربع إلى ست خطوات قصيرة، مع رسوم توضيحية ورموز تشرحها بلمسة إصبع." },
+    { n: "02", t: "اختبر نفسك", d: "15 سؤالًا من نفس المستوى، ولكل إجابة تعليل يشرح السبب لا الصح فقط." },
+    { n: "03", t: "راجع لاحقًا", d: "المراجعة المتباعدة تعيد ما أخطأت فيه بعد 1 و3 و7 ثم 21 يومًا." }
+  ].map(h =>
+    '<div class="step3">' +
+      '<span class="n">' + h.n + '</span>' +
+      '<span class="t">' + h.t + '</span>' +
+      '<span class="d">' + h.d + '</span>' +
+    '</div>').join("");
+
+  const cards = [
+    { id: "civil", n: "07", t: "مسار المدني",
+      d: "الخرسانة 1 و 2: كمرات · قص · بلاطات · أعمدة · قواعد · تفاصيل.",
+      meta: function () { const s = trackStats("civil"); return s.worlds + " عوالم · " + s.levels + " مستوى"; } },
+    { id: "arch", n: "06", t: "مسار المعماري",
+      d: "الأساسيات وتصميم الكمرات وقراءة الرسوم — دون World 5 (ليس في الخطة).",
+      meta: function () { const s = trackStats("arch"); return s.worlds + " عوالم · " + s.levels + " مستوى"; } }
+  ].map(c =>
+    '<button class="card card--navy" style="text-align:right;display:grid;gap:8px" data-act="set-track" data-track="' + c.id + '">' +
+      '<span class="bignum" style="font-size:2.4rem">' + c.n + '</span>' +
+      '<span class="h3">' + c.t + '</span>' +
+      '<span style="font-size:.82rem;opacity:.8">' + c.d + '</span>' +
+      '<span class="trackmeta"><span>' + c.meta() + '</span></span>' +
+    '</button>').join("");
+
+  const cur = track
+    ? '<div class="card"><div class="stack">' +
+        '<div class="row-b">' +
+          '<span class="kicker">المسار الحالي</span>' +
+          '<span class="chip chip--acc">' + (track === "civil" ? "مدني" : "معماري") + '</span>' +
+        '</div>' +
+        '<div class="h2">' + (track === "civil" ? "مسار المدني" : "مسار المعماري") + '</div>' +
+        '<p class="lead">حدد نقطة انطلاقك: اختبار تحديد المستوى (3 مراحل، نحو 5 دقائق) أو ابدأ مباشرة من World 0.</p>' +
+        '<div class="trackmeta"><span>أنهيت ' + doneLv + ' من ' + (Worlds.order.length || 30) + ' مستوى</span>' +
+          '<span class="dot-sep">·</span><span>' + (State.s.xp || 0) + ' XP</span></div>' +
+        '<div class="btnrow">' +
+          '<button class="btn btn--cta" data-act="go" data-to="placement">اختبار تحديد المستوى</button>' +
+          '<button class="btn" data-act="start-begin">ابدأ من World 0</button>' +
+          '<button class="btn btn--ghost" data-act="go" data-to="tree">خريطة العوالم</button>' +
+        '</div>' +
+        '<div><button class="btn btn--sm btn--ghost" data-act="change-track">تغيير المسار</button></div>' +
+      '</div></div>'
+    : '<div class="stack">' +
+        '<div class="kicker">الخطوة 1 من 2 — اختر مسارك الدراسي</div>' +
+        '<div class="grid-2">' + cards + '</div>' +
+      '</div>';
+
+  host.innerHTML =
+    '<div class="stack">' +
+      '<div class="hero">' +
+        logoSVG(112) +
+        '<div class="kicker">RC LAB · المستوى 3 · مدني / عمارة</div>' +
+        '<h1 class="h1">الخرسانة المسلحة</h1>' +
+        '<p class="lead" style="text-align:center">من الاستاتيكا إلى تصميم الكمرات — تطبيق تعليمي تفاعلي يعمل بالكامل دون إنترنت.</p>' +
+      '</div>' +
+      cur +
+      '<div class="rule"></div>' +
+      '<div class="stack">' +
+        '<div class="kicker">كيف يعمل التطبيق؟</div>' +
+        '<div class="steps3">' + howto + '</div>' +
+      '</div>' +
+      '<p style="font-size:.82rem;opacity:.75">يمكن تغيير المسار لاحقًا من الإعدادات. كل التقدم محفوظ على جهازك ويمكن تصديره.</p>' +
+      '<div class="rule"></div>' +
+      '<div style="text-align:center;display:grid;gap:2px">' +
+        '<span class="kicker">' + APP_NAME + ' · الإصدار ' + APP_VERSION + '</span>' +
+        '<span class="splash__dev">تصميم وتطوير: <b>' + APP_DEV + '</b> + AI</span>' +
+        '<span class="splash__dev">مراجعة: <b>' + APP_REVIEWER + '</b></span>' +
+        '<span class="kicker mono" dir="ltr">' + APP_PHONE + '</span>' +
+      '</div>' +
+    '</div>';
+};
+
+/* ─────────── خريطة العوالم (Tree) ─────────── */
+UI.tree = async function (host) {
+  const vis = Worlds.visible();
+  const doneLevels = Worlds.order.filter(id => ["passed", "shaky"].indexOf(State.level(id).state) >= 0).length;
+  const pct = Math.round(doneLevels / Worlds.order.length * 100);
+  const dueCount = Prog.due().length;
+  const blocks = vis.map(w => {
+    const p = Prog.worldProgress(w.id);
+    const lvls = w.levels.map((l, i) => {
+      const st = State.level(l.id);
+      const open = Prog.isOpen(l.id);
+      const state = ["passed", "shaky"].indexOf(st.state) >= 0 ? st.state : (open ? "open" : "locked");
+      const chip = state === "passed" ? '<span class="chip chip--ok">مجتاز ' + st.best + '%</span>'
+        : state === "shaky" ? '<span class="chip chip--warn">هش ' + st.best + '%</span>'
+        : state === "open" ? '<span class="chip">متاح</span>'
+        : '<span class="chip">مقفل</span>';
+      const due = (state === "passed" || state === "shaky") && (st.nextReview || 0) <= now()
+        ? '<span class="chip chip--acc">مراجعة</span>' : '';
+      return '<div class="lvl" data-state="' + state + '">' +
+        '<span class="lvl__n">' + w.num + '.' + (i + 1) + '</span>' +
+        '<span class="lvl__t">' +
+          (state === "locked" ? esc(l.title) : '<a href="#/lesson/' + l.id + '">' + esc(l.title) + '</a>') +
+        '</span>' +
+        '<span class="lvl__s">' + due + chip + '</span>' +
+      '</div>';
+    }).join("");
+    return '<section class="world">' +
+      '<div class="world__head">' +
+        '<span class="bignum' + (w.num === 4 ? " bignum--acc" : "") + '">' + pad2(w.num) + '</span>' +
+        '<div class="world__meta">' +
+          '<div class="h2">' + esc(w.title) + '</div>' +
+          '<div class="kicker">' + esc(w.ref) + '</div>' +
+          '<div class="bar" style="margin-top:6px"><i' + (p.pct === 100 ? ' class="ok"' : '') + ' style="width:' + p.pct + '%"></i></div>' +
+          '<div class="kicker">' + p.done + ' / ' + p.total + ' مستوى</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rule" style="margin:8px 0"></div>' + lvls +
+    '</section>';
+  }).join("");
+  host.innerHTML =
+    '<div class="stack">' +
+      '<div class="row-b">' +
+        '<div><div class="kicker">خريطة العوالم — ' + vis.length + ' عوالم</div>' +
+        '<h1 class="h1">' + (State.s.profile.track === "arch" ? "مسار المعماري" : "مسار المهندس المدني") + '</h1></div>' +
+        '<div style="text-align:left"><div class="bignum" style="font-size:2.6rem">' + pct + '%</div><div class="kicker">الإنجاز</div></div>' +
+      '</div>' +
+      (dueCount ? '<button class="btn btn--cta btn--block" data-act="go" data-to="review">لديك ' + dueCount + ' مراجعة مستحقة اليوم — ابدأ</button>' : '') +
+      (State.s.placement ? '' :
+        '<div class="card" style="border-color:var(--orange)"><div class="row-b">' +
+          '<div><b>لم تُجرِ اختبار تحديد المستوى بعد.</b><br><span style="font-size:.84rem;opacity:.85">يحدد نقطة انطلاقك المناسبة في 3 مراحل قصيرة.</span></div>' +
+          '<button class="btn btn--cta" data-act="go" data-to="placement">ابدأ الاختبار</button>' +
+        '</div></div>') +
+      '<div class="treegrid">' + blocks + '</div>' +
+      '<div class="footer"><span>RC LAB — بيانات محلية بالكامل</span><span>' + State.s.xp.toLocaleString("en-US") + ' XP · ' + rankOf(State.s.xp).name + '</span></div>' +
+    '</div>';
+};
+
+/* ─────────── الدرس التفاعلي ─────────── */
+UI._lesson = { id: null, i: 0, steps: [] };
+UI.lesson = async function (host, r) {
+  const id = r.arg;
+  const data = await Data.get("lessons.json");
+  const steps = data[id] || [];
+  if (!steps.length) { host.innerHTML = '<div class="empty">لا يوجد محتوى لهذا المستوى.</div>'; return; }
+  UI._lesson = { id: id, i: clamp(parseInt(r.sub || "0", 10) || 0, 0, steps.length - 1), steps: steps };
+  renderLessonStep(host);
+};
+function renderLessonStep(host) {
+  const L = UI._lesson, id = L.id, st = L.steps[L.i];
+  const info = Worlds.levelInfo(id);
+  // الوصول إلى آخر خطوة = «قُرئ الدرس» (يُستخدم في الشارات والتقدّم)
+  if (L.i === L.steps.length - 1) {
+    const lr = State.s.stats.lessonsRead || (State.s.stats.lessonsRead = []);
+    if (lr.indexOf(id) < 0) { lr.push(id); State.save(); }
+  }
+  const dots = L.steps.map((_, i) => '<i class="' + (i === L.i ? "now" : (i < L.i ? "on" : "")) + '"></i>').join("");
+  const isLast = L.i === L.steps.length - 1;
+  host.innerHTML =
+    '<div class="stack">' +
+      '<div class="row-b"><div class="kicker">' + esc((info && info.code) || "RC") + ' · درس ' + esc(id) + '</div>' +
+      '<div class="kicker">خطوة ' + (L.i + 1) + ' / ' + L.steps.length + '</div></div>' +
+      '<h2 class="h2">' + esc(st.t || "") + '</h2>' +
+      (st.fig ? '<div class="lesson__fig">' + st.fig + '</div>' : '') +
+      '<p class="lead">' + richNums(st.body, st.nums) + '</p>' +
+      (st.eq ? '<div class="eq">' + st.eq + '</div>' : '') +
+      (st.note ? '<div class="note">' + richNums(st.note, st.nums) + '</div>' : '') +
+      '<div class="dots">' + dots + '</div>' +
+      '<div class="btnrow">' +
+        (L.i > 0 ? '<button class="btn" data-act="lesson-prev">السابق</button>' : '') +
+        (isLast
+          ? '<button class="btn btn--cta" data-act="start-quiz" data-id="' + id + '">ابدأ اختبار المستوى</button>'
+          : '<button class="btn btn--cta" data-act="lesson-next">التالي</button>') +
+      '</div>' +
+      '<div class="rule"></div>' +
+      '<div class="row-b">' +
+        '<button class="btn btn--sm btn--ghost" data-act="go" data-to="tree">الخريطة</button>' +
+        '<span class="kicker">اضغط أي رقم أو رمز لترى شرحه ومصدره</span>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ─────────── الاختبار ─────────── */
+const Cur = { sel: null, seq: [], pairs: {}, slots: {}, done: false };
+UI.quiz = async function (host, r) {
+  document.body.classList.add("quiz-mode");
+  const id = r.arg;
+  if (!Session.cur || Session.cur.level !== id || Session.cur.mode === "review") {
+    const qs = await Bank.drawSession(id, 0);
+    Session.start(id, qs, "quiz", {});
+    State.s.stats.quizzes++;
+  }
+  renderQuestion(host);
+};
+UI.reviewQuiz = async function (host, r) { document.body.classList.add("quiz-mode"); renderQuestion(host); };
+
+function renderQuestion(host) {
+  const s = Session.cur;
+  if (!s) { Router.go("tree"); return; }
+  if (s.i >= s.qs.length) { finishQuiz(); return; }
+  const q = s.qs[s.i];
+  Cur.sel = null; Cur.seq = []; Cur.pairs = {}; Cur.slots = {}; Cur.done = false;
+  const info = Worlds.levelInfo(q.level || s.level);
+  const diffLabel = { easy: "سهل", medium: "متوسط", hard: "صعب" }[q.diff] || "";
+  const modeTag = s.mode === "review" ? '<span class="chip chip--acc">مراجعة ×2</span>'
+    : (s.mode === "placement" ? '<span class="chip chip--acc">تحديد مستوى</span>' : '');
+  host.innerHTML =
+    '<div class="stack">' +
+      '<div class="qhead">' +
+        '<span>' + (s.i + 1) + ' / ' + s.qs.length + '</span>' +
+        '<span class="bar"><i class="acc" style="width:' + Math.round((s.i) / s.qs.length * 100) + '%"></i></span>' +
+        '<span>' + diffLabel + ' · ' + (q.xp || 10) + ' XP</span>' +
+      '</div>' +
+      '<div class="row">' + modeTag + '<span class="chip">' + TYPE_NAME[q.type] + '</span>' +
+        (s.perQ ? '<span class="chip chip--acc" id="cd">15 ث</span>' : '<span class="chip" id="cd">00:00</span>') + '</div>' +
+      '<div class="card"><div class="qtext" id="qtext">' + esc(q.q || "") + '</div></div>' +
+      '<div id="qbody">' + renderBody(q) + '</div>' +
+      '<div id="qfb"></div>' +
+      '<div class="rule"></div>' +
+      '<div class="row-b">' +
+        '<button class="btn btn--sm btn--ghost" data-act="quit-quiz">خروج</button>' +
+        '<span class="kicker">' + esc(info.title || "") + '</span>' +
+        (s.mode === "review" ? '' :
+          '<button class="btn btn--sm btn--ghost" data-act="skip-q" title="التخطّي لا يؤثر على النسبة">تخطّي ⤼ (' +
+          Math.max(0, SKIP_MAX_PASS - (s.skipped || 0)) + ')</button>') +
+      '</div>' +
+    '</div>';
+  startClock(q);
+}
+const TYPE_NAME = { mcq: "اختيار من متعدد", tf: "صح / خطأ", numeric: "إدخال رقمي", matching: "مطابقة",
+  order: "ترتيب خطوات", multi: "اختيارات متعددة", dnd: "سحب وإفلات", steps: "مسألة متعددة الخطوات" };
+
+function renderBody(q) {
+  const t = q.type;
+  if (t === "mcq" || t === "tf") {
+    return '<div class="opts">' + q.options.map((o, i) =>
+      '<button class="opt" data-act="opt" data-i="' + i + '"><span class="opt__k">' + (i + 1) + '</span><span>' + esc(o) + '</span></button>'
+    ).join("") + '</div>';
+  }
+  if (t === "numeric") {
+    return '<div class="stack-t">' +
+      '<input class="numinput" id="numIn" inputmode="decimal" autocomplete="off" placeholder="أدخل القيمة' + (q.unit ? " بوحدة " + q.unit : "") + '">' +
+      '<button class="btn btn--cta btn--block" data-act="check">تحقق</button></div>';
+  }
+  if (t === "multi") {
+    return '<div class="opts">' + q.options.map((o, i) =>
+      '<button class="opt" data-act="multi" data-i="' + i + '"><span class="opt__k">' + (i + 1) + '</span><span>' + esc(o) + '</span></button>'
+    ).join("") + '</div><button class="btn btn--cta btn--block" data-act="check" style="margin-top:8px">تحقق</button>';
+  }
+  if (t === "matching") {
+    const pairs = (q.extra && q.extra.pairs) || [];
+    const left = pairs.map((p, i) => '<button class="opt" data-act="m-left" data-i="' + i + '"><span class="opt__k">L' + (i + 1) + '</span><span>' + esc(p.l) + '</span></button>').join("");
+    const right = shuffle(pairs.map((p, i) => ({ r: p.r, i: i }))).map((o, pos) =>
+      '<button class="opt" data-act="m-right" data-i="' + o.i + '" data-pos="' + (pos + 1) + '"><span class="opt__k">' + (pos + 1) + '</span><span>' + esc(o.r) + '</span></button>').join("");
+    return '<p class="kicker">اضغط عنصرًا من العمود الأول ثم ما يقابله من الثاني — يظهر الوصل في السطر أدناه</p>' +
+      '<div class="grid-2"><div class="opts" id="mLeft">' + left + '</div><div class="opts" id="mRight">' + right + '</div></div>' +
+      '<div class="mstat" id="mStat">لا وصل بعد — اضغط عنصرًا من العمود الأول ثم ما يقابله من الثاني</div>' +
+      '<div class="row" style="margin-top:8px">' +
+        '<button class="btn btn--sm btn--ghost" data-act="m-undo">↶ تراجع عن آخر وصل</button>' +
+        '<button class="btn btn--sm btn--ghost" data-act="m-clear">مسح كل الوصلات</button>' +
+      '</div>' +
+      '<button class="btn btn--cta btn--block" data-act="check" style="margin-top:8px">تحقق</button>';
+  }
+  if (t === "order") {
+    return '<p class="kicker">اضغط الخطوات بالترتيب الصحيح من الأول إلى الأخير</p>' +
+      '<div class="opts" id="ordList">' + q.options.map((o, i) =>
+        '<button class="opt" data-act="ord" data-i="' + i + '"><span class="opt__k" data-k="' + i + '">·</span><span>' + o + '</span></button>').join("") + '</div>' +
+      '<div class="btnrow"><button class="btn btn--ghost btn--sm" data-act="ord-reset">ترجيع</button>' +
+      '<button class="btn btn--cta" data-act="check">تحقق</button></div>';
+  }
+  if (t === "dnd") {
+    const ex = q.extra || {};
+    const slots = ex.slots || [], items = ex.items || [];
+    return (ex.figure ? '<div class="lesson__fig">' + ex.figure + '</div>' : '') +
+      '<div class="stack-t">' + items.map((it, i) =>
+        '<div class="pairrow"><div class="slotbox" style="justify-self:stretch">' + it.label + '</div><span class="kicker">←</span>' +
+        '<select class="numinput" data-item="' + it.id + '" style="font-size:.85rem;text-align:right">' +
+        '<option value="">اختر الموضع…</option>' +
+        slots.map(sl => '<option value="' + sl.id + '">' + sl.label + '</option>').join("") +
+        '</select></div>').join("") + '</div>' +
+      '<button class="btn btn--cta btn--block" data-act="check" style="margin-top:8px">تحقق</button>';
+  }
+  if (t === "steps") {
+    const st = (q.extra && q.extra.steps) || [];
+    return '<div class="stack-t">' + st.map((s2, i) =>
+      '<div class="card"><div class="h3" style="font-size:.9rem">' + (i + 1) + ') ' + esc(s2.q) + '</div>' +
+      '<input class="numinput" data-step="' + i + '" inputmode="decimal" placeholder="' + (s2.unit || "") + '" style="margin-top:8px"></div>').join("") + '</div>' +
+      '<button class="btn btn--cta btn--block" data-act="check" style="margin-top:8px">تحقق</button>';
+  }
+  return '<div class="empty">نوع سؤال غير مدعوم</div>';
+}
+
+/* ساعة السؤال */
+function startClock(q) {
+  Session.stopTimer();
+  const el = $("#cd"); if (!el) return;
+  if (Session.cur.perQ) {
+    const total = Session.cur.perQ * 1000, t0 = now();
+    Session.cur.timerId = setInterval(() => {
+      const left = total - (now() - t0);
+      el.textContent = Math.max(0, Math.ceil(left / 1000)) + " ث";
+      if (left <= 0) { Session.stopTimer(); if (!Cur.done) submitAnswer(false, { timeout: true }); }
+    }, 200);
+  } else {
+    const t0 = now();
+    Session.cur.timerId = setInterval(() => {
+      const d = Math.floor((now() - t0) / 1000);
+      el.textContent = pad2(Math.floor(d / 60)) + ":" + pad2(d % 60);
+    }, 500);
+  }
+}
+
+/* التحقق من الإجابة */
+function grade(q) {
+  const t = q.type;
+  if (t === "mcq" || t === "tf") return { ok: Cur.sel === q.correct, got: Cur.sel };
+  if (t === "numeric") {
+    const inp = $("#numIn");
+    if (!inp) return { ok: false, got: null, empty: true };
+    const v = parseFloat(String(inp.value).replace(",", ".").trim());
+    if (isNaN(v)) return { ok: false, got: null, empty: true };
+    // حدود قبول صريحة: min/max — ما بين الحدين فقط، وما تجاوزهما خطأ مهما قرُب
+    const ex = q.extra || {};
+    let lo = ex.min, hi = ex.max;
+    if (typeof lo !== "number" || typeof hi !== "number") {
+      const c = Math.abs(q.correct);
+      const band = q.correct === 0 ? 0.5 : Math.max(c * 0.03, 0.5 * Math.pow(10, Math.floor(Math.log10(c)) - 2));
+      lo = q.correct - band; hi = q.correct + band;
+    }
+    return { ok: v >= lo && v <= hi, got: v, lo: lo, hi: hi };
+  }
+  if (t === "multi") {
+    const set = $(".opts") ? $$(".opt[data-sel='1']").map(e => +e.dataset.i).sort((a, b) => a - b) : [];
+    const corr = q.correct.slice().sort((a, b) => a - b);
+    return { ok: set.length === corr.length && set.every((v, i) => v === corr[i]), got: set };
+  }
+  if (t === "matching") {
+    const pairs = (q.extra && q.extra.pairs) || [];
+    if (Object.keys(Cur.pairs).length < pairs.length) {
+      return { ok: false, got: Cur.pairs, empty: true, incomplete: true };
+    }
+    let ok = pairs.length > 0;
+    pairs.forEach((p, i) => { if (Cur.pairs[i] !== i) ok = false; });
+    return { ok: ok, got: Cur.pairs };
+  }
+  if (t === "order") {
+    // بعض الترتيبات مكافئة منطقيًا (مثل تحويل وحدتين يمكن تبديلهما) ⇒ نقبل البدائل من extra.alts
+    const main = q.correct || [];
+    const alts = ((q.extra && q.extra.alts) || []).concat([main]);
+    const same = ord => ord && ord.length === Cur.seq.length && Cur.seq.every((v, i) => v === ord[i]);
+    const ok = alts.some(same);
+    return { ok: ok, got: Cur.seq.slice(), multi: alts.length > 1 };
+  }
+  if (t === "dnd") {
+    const items = (q.extra && q.extra.items) || [];
+    const chosen = {};
+    $$("[data-item]").forEach(sel => { chosen[sel.dataset.item] = sel.value; });
+    const ok = items.every(it => chosen[it.id] === it.slot);
+    return { ok: ok, got: chosen };
+  }
+  if (t === "steps") {
+    const steps = (q.extra && q.extra.steps) || [];
+    let ok = steps.length > 0, anyEmpty = false;
+    const got = [];
+    steps.forEach((s2, i) => {
+      const inp = $('[data-step="' + i + '"]');
+      if (!inp) { anyEmpty = true; ok = false; return; }
+      const v = parseFloat(String(inp.value).replace(",", ".").trim());
+      got.push(v);
+      if (isNaN(v)) { anyEmpty = true; ok = false; return; }
+      const tol = Math.max(Math.abs(s2.ans) * 0.01, 0.5);
+      if (Math.abs(v - s2.ans) > tol) ok = false;
+    });
+    return { ok: ok, got: got, empty: anyEmpty };
+  }
+  return { ok: false, got: null };
+}
+
+function submitAnswer(okOverride, meta) {
+  const s = Session.cur, q = s.qs[s.i];
+  let res;
+  if (typeof okOverride === "boolean" && meta && meta.timeout) res = { ok: false, got: null, timeout: true };
+  else res = grade(q);
+  if (res.empty) { Toast.show(res.incomplete ? "أكمل وصل كل العناصر أولًا" : "أدخل إجابة أولًا"); return; }
+  Cur.done = true;
+  Session.stopTimer();
+  const scored = Session.answer(res.ok, meta || null);
+  markOptions(q, res);
+  showFeedback(q, res, scored);
+  if (res.ok) Snd.ok(); else Snd.bad();
+}
+
+/** تخطّي السؤال الحالي: 0 XP ولا أثر على النسبة — مع عرض الإجابة الصحيحة والتعليل */
+function skipQuestion() {
+  const s = Session.cur;
+  if (!s || Cur.done) return;
+  if ((s.skipped || 0) >= SKIP_MAX_PASS) {
+    Toast.show("تخطّيت " + SKIP_MAX_PASS + " أسئلة — لن يُحتسب المستوى مجتازًا (يمكنك المتابعة)", "warn");
+  }
+  Session.stopTimer();
+  Cur.done = true;
+  const q = s.qs[s.i];
+  const scored = Session.skip();
+  markOptions(q, { ok: false, got: null, skipped: true });
+  showFeedback(q, { ok: false, got: null, skipped: true }, scored);
+  State.save();
+}
+
+/** يحدّث عرض المطابقة: تمييز الموصولة + سطر الحالة المكتوب */
+function refreshMatchUI() {
+  const lefts = $$("#mLeft .opt"), rights = $$("#mRight .opt");
+  lefts.forEach((el, i) => {
+    const k = el.querySelector(".opt__k");
+    const ch = Cur.pairs[i];
+    const r = rights.find(o => +o.dataset.i === ch);
+    if (ch !== undefined && r) {
+      el.setAttribute("data-paired", "1");
+      if (k) k.textContent = r.dataset.pos;
+    } else {
+      el.removeAttribute("data-paired");
+      if (k) k.textContent = "L" + (i + 1);
+    }
+  });
+  rights.forEach(o => {
+    const used = Object.keys(Cur.pairs).some(k => Cur.pairs[k] === +o.dataset.i);
+    if (used) o.setAttribute("data-paired", "1"); else o.removeAttribute("data-paired");
+  });
+  updateMatchStatus();
+}
+function updateMatchStatus() {
+  const box = $("#mStat");
+  if (!box) return;
+  const lefts = $$("#mLeft .opt"), rights = $$("#mRight .opt");
+  const parts = [];
+  lefts.forEach((el, i) => {
+    const ch = Cur.pairs[i];
+    if (ch === undefined) return;
+    const r = rights.find(o => +o.dataset.i === ch);
+    const rt = r ? r.textContent.replace(/^\d+/, "").trim().slice(0, 22) : "?";
+    parts.push('<span><i>L' + (i + 1) + '</i> ⟶ <i>' + (r ? r.dataset.pos : "?") + "</i> " + esc(rt) + "</span>");
+  });
+  box.innerHTML = parts.length
+    ? parts.join('<span class="dot">·</span>')
+    : "لا وصل بعد — اضغط عنصرًا من العمود الأول ثم ما يقابله من الثاني";
+}
+
+function markOptions(q, res) {
+  const t = q.type;
+  if (t === "mcq" || t === "tf") {
+    $$(".opt").forEach((el, i) => {
+      el.removeAttribute("data-act");
+      if (i === q.correct) el.setAttribute("data-state", "ok");
+      else if (i === res.got) el.setAttribute("data-state", "bad");
+    });
+  } else if (t === "multi") {
+    $$(".opt").forEach((el, i) => {
+      el.removeAttribute("data-act");
+      if (q.correct.indexOf(i) >= 0) el.setAttribute("data-state", "ok");
+      else if ((res.got || []).indexOf(i) >= 0) el.setAttribute("data-state", "bad");
+    });
+  } else if (t === "order") {
+    $$("#ordList .opt").forEach(el => el.removeAttribute("data-act"));
+  } else if (t === "matching") {
+    const pairs = (q.extra && q.extra.pairs) || [];
+    $$("#mLeft .opt").forEach((el, i) => {
+      el.removeAttribute("data-act");
+      const rightPos = {};
+      $$("#mRight .opt").forEach(o => { rightPos[o.dataset.i] = o.dataset.pos; });
+      const chosen = Cur.pairs[i];
+      if (chosen === i) el.setAttribute("data-state", "ok");
+      else if (chosen !== undefined) el.setAttribute("data-state", "bad");
+      if (chosen !== undefined && rightPos[chosen]) el.querySelector(".opt__k").textContent = rightPos[chosen];
+    });
+    $$("#mRight .opt").forEach(el => {
+      el.removeAttribute("data-act");
+      const ridx = +el.dataset.i;
+      const linked = Cur.pairs[ridx];
+      if (linked === ridx) el.setAttribute("data-state", "ok");
+      else if (linked !== undefined) el.setAttribute("data-state", "bad");
+    });
+  } else if (t === "dnd") {
+    const items = (q.extra && q.extra.items) || [];
+    $$("[data-item]").forEach(sel => {
+      sel.disabled = true;
+      const it = items.find(x => x.id === sel.dataset.item);
+      sel.style.borderColor = (it && sel.value === it.slot) ? "var(--ok)" : "var(--bad)";
+      if (it) sel.value = it.slot;
+    });
+  } else if (t === "steps") {
+    const steps = (q.extra && q.extra.steps) || [];
+    steps.forEach((s2, i) => {
+      const inp = $('[data-step="' + i + '"]');
+      inp.disabled = true;
+      const v = parseFloat(String(inp.value).replace(",", "."));
+      const tol = Math.max(Math.abs(s2.ans) * 0.01, 0.5);
+      inp.style.borderColor = (!isNaN(v) && Math.abs(v - s2.ans) <= tol) ? "var(--ok)" : "var(--bad)";
+    });
+  } else if (t === "numeric") {
+    const inp = $("#numIn"); if (inp) { inp.disabled = true; inp.style.borderColor = res.ok ? "var(--ok)" : "var(--bad)"; }
+  }
+  const chk = $('[data-act="check"]'); if (chk) chk.remove();
+}
+
+function correctText(q) {
+  const t = q.type;
+  if (t === "mcq" || t === "tf") return esc(q.options[q.correct]);
+  if (t === "numeric") return '<span class="mono">' + numFmt(q.correct, 2) + (q.unit ? " " + q.unit : "") + '</span>';
+  if (t === "multi") return q.correct.map(i => esc(q.options[i])).join(" · ");
+  if (t === "matching") return ((q.extra && q.extra.pairs) || []).map(p => esc(p.l) + " ⟶ " + esc(p.r)).join(" · ");
+  if (t === "order") return q.correct.map(i => esc(q.options[i])).map((x, i) => (i + 1) + ") " + x).join(" ⟶ ");
+  if (t === "dnd") {
+    const ex = q.extra || {}, slots = {};
+    (ex.slots || []).forEach(s => slots[s.id] = s.label);
+    return (ex.items || []).map(it => it.label + " ⟶ " + (slots[it.slot] || it.slot)).join(" · ");
+  }
+  if (t === "steps") return ((q.extra && q.extra.steps) || []).map((s2, i) => (i + 1) + ") " + numFmt(s2.ans, 2) + " " + (s2.unit || "")).join(" · ");
+  return "";
+}
+
+function showFeedback(q, res, scored) {
+  const ex = q.explanation || {};
+  const box = $("#qfb");
+  const last = Session.cur.i >= Session.cur.qs.length - 1;
+  const skipped = !!(res.skipped || (scored && scored.skipped));
+  box.innerHTML =
+    '<div class="fb ' + (skipped ? "skip" : (res.ok ? "ok" : "bad")) + '">' +
+      '<div class="fb__top">' + (skipped ? "⤼ تخطّيت السؤال" : (res.ok ? "✔ إجابة صحيحة" : "✘ إجابة خاطئة")) +
+        (res.timeout ? " — انتهى الوقت" : "") +
+        ' <span class="chip">+' + (skipped ? 0 : scored.xp) + ' XP</span>' +
+        (skipped ? '<span class="chip">لا يُحتسب في النسبة</span>' : "") +
+        (!skipped && scored.mult && scored.mult.length ? '<span class="chip chip--acc">' + scored.mult.join(" ") + '</span>' : '') +
+        '<span class="chip">' + fmtDur(scored.ms) + '</span>' +
+      '</div>' +
+      (res.ok ? '' : '<div style="font-size:.92rem"><b>الإجابة الصحيحة:</b> ' + correctText(q) + ' <span style="color:var(--gray)">←</span></div>') +
+      (q.type === "numeric" && res.lo != null
+        ? '<div style="font-size:.85rem;color:var(--gray)">الإجابة المقبولة: بين <span class="mono">' + fmtNum(res.lo) + '</span> و <span class="mono">' + fmtNum(res.hi) + '</span> ' + (q.unit || "") + '</div>'
+        : "") +
+      '<div class="acc" data-open="0">' +
+        '<button class="acc__h" data-act="acc">لماذا؟ <span class="mono">+</span></button>' +
+        '<div class="acc__b">' +
+          '<p><b>التعليل:</b> ' + esc(ex.why_correct || "") + '</p>' +
+          '<p><b>المبرر الهندسي:</b> ' + esc(ex.principle || "") + '</p>' +
+          '<p><b>سبب شيوع الخطأ:</b> ' + esc(ex.common_mistake || "") + '</p>' +
+          '<p><b>المرجع:</b> ' + esc(ex.reference || "") + '</p>' +
+          '<div class="btnrow">' +
+            '<button class="btn btn--sm" data-act="more" data-lesson="' + (ex.lesson_link || q.level || Session.cur.level) + '">اشرح أكثر</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="btnrow" style="margin-top:8px">' +
+        '<button class="btn btn--cta" data-act="next-q">' + (last ? "إنهاء وعرض النتيجة" : "السؤال التالي") + '</button>' +
+      '</div>' +
+    '</div>';
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/* ─────────── إنهاء الجلسة وتحديث التقدم ─────────── */
+async function finishQuiz() {
+  const s = Session.cur;
+  const sum = Session.summary();
+  Session.stopTimer();
+  State.s.stats.timeSpent += sum.ms;
+  if (s.mode === "review") {
+    const ids = (s.reviewLevels || [s.level]);
+    ids.forEach(id => {
+      const l = State.level(id);
+      if (sum.pct >= 80) { l.box = clamp((l.box || 0) + 1, 0, 4); l.errors = 0; l.nextReview = now() + INTERVALS[l.box] * DAY; }
+      else { l.errors = (l.errors || 0) + 1; l.box = Math.max(0, (l.box || 0) - 1); l.nextReview = now() + ERROR_RESCHEDULE[Math.min(l.errors - 1, 2)]; }
+    });
+    State.addXp(sum.xp + 30);
+    State.s.review = { date: new Date().toDateString(), done: (State.s.review.done || []).concat(ids) };
+    State.s.stats.reviews = (State.s.stats.reviews || 0) + 1;
+    Snd.done();
+    Toast.show("أُنجزت المراجعة · +" + (sum.xp + 30) + " XP", "ok");
+    updateStreak();
+    Badges.eval({});
+    State.save();
+    Session.cur = null;
+    Router.go("review");
+    return;
+  }
+  if (s.mode === "placement") { Placement.step(sum); return; }
+  // اختبار مستوى عادي
+  const l = State.level(s.level);
+  const ids = s.qs.map(q => q.id);
+  l.history = [ids].concat(l.history || []).slice(0, 3);
+  l.attempts = [{ d: now(), pct: sum.pct, hard: sum.hardOk, ms: sum.ms }].concat(l.attempts || []).slice(0, 12);
+  l.best = Math.max(l.best || 0, sum.pct);
+  let earned = sum.xp;
+  if (sum.passed) {
+    earned += 50;
+    l.state = sum.shaky ? "shaky" : "passed";
+    l.errors = 0;
+    l.box = 0;
+    l.nextReview = now() + INTERVALS[0] * DAY;
+    if ((l.attempts || []).length === 1) l.firstTry = true;
+    Prog.unlockNext(s.level);
+    const w = (Worlds.list || []).find(x => x.id === Worlds.worldOf(s.level));
+    if (w && w.levels.every(x => ["passed", "shaky"].indexOf(State.level(x.id).state) >= 0)) {
+      earned += 200; Toast.show("أتممت عالم " + w.title + " · +200 XP", "ok");
+    }
+  } else {
+    l.state = l.state === "locked" ? "open" : l.state;
+    l.errors = (l.errors || 0) + 1;
+    l.nextReview = now() + ERROR_RESCHEDULE[Math.min(l.errors - 1, 2)];
+  }
+  State.addXp(earned);
+  if (sum.pct === 100) State.s.stats.perfectLevels++;
+  if (sum.passed && !sum.skipped) {
+    const ns = State.s.stats.noSkip || (State.s.stats.noSkip = []);
+    if (ns.indexOf(s.level) < 0) ns.push(s.level);
+  }
+  if (sum.passed) Snd.level();
+  updateStreak();
+  Badges.eval({ perfect: sum.pct === 100, firstTryStreak: firstTryStreak(s.level) });
+  State.log((sum.passed ? "اجتياز " : "محاولة ") + s.level + " بنسبة " + sum.pct + "%");
+  State.save();
+  UI._lastResult = { sum: sum, earned: earned, qs: s.qs, answers: s.answers, level: s.level };
+  Session.cur = null;
+  Router.go("result/" + s.level);
+}
+function firstTryStreak(level) {
+  let n = 0;
+  const order = Worlds.order.slice().reverse();
+  for (const id of order) {
+    const l = State.s.levels[id];
+    if (l && l.firstTry) n++; else break;
+    if (id === level) break;
+  }
+  return n;
+}
+function updateStreak() {
+  const today = new Date().toDateString();
+  const s = State.s.streak;
+  if (s.last === today) return;
+  const y = new Date(now() - DAY).toDateString();
+  s.count = (s.last === y) ? (s.count || 0) + 1 : 1;
+  s.last = today;
+  s.days = [today].concat(s.days || []).slice(0, 60);
+}
+
+/* ─────────── شاشة النتيجة ─────────── */
+UI.result = async function (host, r) {
+  const R = UI._lastResult;
+  if (!R) { Router.go("tree"); return; }
+  const sum = R.sum, qs = R.qs, answers = R.answers;
+  const missed = qs.filter((q, i) => !(answers[i] && answers[i].ok));
+  const info = Worlds.levelInfo(R.level);
+  const nextId = Worlds.nextOf(R.level);
+  host.innerHTML =
+    '<div class="stack">' +
+      '<div class="kicker">نتيجة ' + esc(R.level) + " · " + esc(info.title || "") + '</div>' +
+      '<div class="score">' +
+        '<div class="bignum ' + (sum.passed ? "" : "bignum--acc") + '">' + sum.pct + '<span style="font-size:.35em">%</span></div>' +
+        '<div class="stack-t">' +
+          '<div class="h2">' + (sum.passed ? (sum.shaky ? "اجتياز — لكن المستوى «هش»" : "اجتياز ✔") : "لم تبلغ عتبة 80%") + '</div>' +
+          '<div class="row">' +
+            '<span class="chip">' + sum.correct + ' / ' + (sum.graded != null ? sum.graded : sum.total) + ' صحيحة</span>' +
+            (sum.skipped ? '<span class="chip chip--acc">تخطّي: ' + sum.skipped + '</span>' : '') +
+            '<span class="chip' + (sum.hardOk >= 3 ? " chip--ok" : " chip--warn") + '">صعبة: ' + sum.hardOk + ' / ' + sum.hardTotal + '</span>' +
+            '<span class="chip chip--acc">+' + R.earned + ' XP</span>' +
+            '<span class="chip">' + fmtDur(sum.ms) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      (sum.shaky ? '<div class="note">أجبت على أقل من 3 أسئلة صعبة بشكل صحيح. المستوى مُوسم «هش» وسيُعاد بعد 7 أيام في المراجعة — راجع الدرس ثم أعد الاختبار.</div>' : '') +
+      (sum.tooManySkips ? '<div class="note">تخطّيت ' + sum.skipped + ' أسئلة — الحد المسموح للاجتياز هو ' + SKIP_MAX_PASS +
+        '. أعد المحاولة مع الإجابة على الأسئلة بدل تخطّيها.</div>' : '') +
+      (!sum.passed ? '<div class="note">راجع الدرس ثم أعد المحاولة؛ الأسئلة تتغير في كل محاولة ولا تتكرر خلال آخر 3 محاولات.</div>' : '') +
+      '<div class="btnrow">' +
+        (nextId && sum.passed ? '<button class="btn btn--cta" data-act="go" data-to="lesson/' + nextId + '">المستوى التالي</button>' : '') +
+        '<button class="btn" data-act="start-quiz" data-id="' + R.level + '">إعادة المحاولة</button>' +
+        '<button class="btn btn--ghost" data-act="go" data-to="lesson/' + R.level + '">مراجعة الدرس</button>' +
+        '<button class="btn btn--ghost" data-act="go" data-to="tree">الخريطة</button>' +
+      '</div>' +
+      (missed.length ? '<div class="rule"></div><div class="h2">راجع ما أخطأت فيه (' + missed.length + ')</div>' : '') +
+      missed.map((q, k) => {
+        const ex = q.explanation || {};
+        return '<div class="card"><div class="stack-t">' +
+          '<div class="kicker">' + TYPE_NAME[q.type] + ' · ' + ({ easy: "سهل", medium: "متوسط", hard: "صعب" }[q.diff]) + '</div>' +
+          '<div class="qtext">' + esc(q.q || "") + '</div>' +
+          '<div style="font-size:.9rem"><b>الإجابة الصحيحة:</b> ' + correctText(q) + '</div>' +
+          '<div class="acc" data-open="0">' +
+            '<button class="acc__h" data-act="acc">لماذا؟ <span class="mono">+</span></button>' +
+            '<div class="acc__b">' +
+              '<p><b>التعليل:</b> ' + (ex.why_correct || "") + '</p>' +
+              '<p><b>المبرر الهندسي:</b> ' + (ex.principle || "") + '</p>' +
+              '<p><b>سبب شيوع الخطأ:</b> ' + (ex.common_mistake || "") + '</p>' +
+              '<p><b>المرجع:</b> ' + (ex.reference || "") + '</p>' +
+              '<button class="btn btn--sm" data-act="more" data-lesson="' + (ex.lesson_link || R.level) + '">اشرح أكثر</button>' +
+            '</div></div>' +
+        '</div></div>';
+      }).join("") +
+    '</div>';
+};
+
+/* ─────────── المراجعة المتباعدة ─────────── */
+UI.review = async function (host) {
+  const due = Prog.due();
+  const all = Object.keys(State.s.levels).filter(id => ["passed", "shaky"].indexOf(State.s.levels[id].state) >= 0);
+  const upcoming = all.filter(id => !due.includes(id))
+    .map(id => ({ id: id, t: State.s.levels[id].nextReview }))
+    .sort((a, b) => a.t - b.t).slice(0, 5);
+  host.innerHTML =
+    '<div class="stack">' +
+      '<div class="kicker">التكرار المتباعد — SM-2 معدّل</div>' +
+      '<h1 class="h1">المراجعة اليومية</h1>' +
+      '<p class="lead">المراجعة في موعدها تنقل المهارة من الذاكرة القريبة إلى البعيدة. النقاط مضاعفة (×2) وإجابة خاطئة تُعيد الجدولة.</p>' +
+      (due.length
+        ? '<div class="card"><div class="stack-t">' +
+            '<div class="h3">مستحقة الآن (' + due.length + ')</div>' +
+            due.map(id => '<div class="row-b"><span>' + esc(id) + ' — ' + esc(Worlds.levelInfo(id).title || "") + '</span><span class="chip chip--acc">الآن</span></div>').join("") +
+            '<button class="btn btn--cta btn--block" data-act="start-review">ابدأ جلسة المراجعة</button>' +
+          '</div></div>'
+        : '<div class="card"><div class="empty">لا مراجعات مستحقة اليوم ✔<br><span style="font-size:.82rem">أكمل مستويات جديدة أو عد غدًا.</span></div></div>') +
+      (upcoming.length ? '<div class="rule"></div><div class="h3">القادمة</div>' +
+        upcoming.map(u => '<div class="row-b"><span>' + esc(u.id) + '</span><span class="chip">' + fmtDate(u.t) + '</span></div>').join("") : '') +
+      '<div class="rule"></div>' +
+      '<div class="grid-3">' + INTERVALS.map((d, i) => '<div class="card" style="text-align:center"><div class="bignum" style="font-size:1.8rem">' + d + '</div><div class="kicker">يوم — صندوق ' + (i + 1) + '</div></div>').join("") + '</div>' +
+    '</div>';
+};
+async function startReviewSession() {
+  const due = Prog.due().slice(0, 4);
+  if (!due.length) return;
+  const qs = [];
+  for (const id of due) {
+    const sub = await Bank.drawSession(id, { easy: 1, medium: 1, hard: 1 });
+    sub.forEach(q => { q.level = id; });
+    qs.push.apply(qs, sub);
+  }
+  Session.start(due[0], shuffle(qs), "review", { review: true });
+  Session.cur.reviewLevels = due;
+  document.body.classList.add("quiz-mode");
+  Router.go("reviewquiz/" + due[0]);
+}
+
+/* ─────────── الملف الشخصي ─────────── */
+UI.profile = async function (host) {
+  await Badges.load();
+  const s = State.s;
+  const rk = rankOf(s.xp);
+  const nx = RANKS.find(r => r.min > s.xp);
+  const prog = nx ? Math.round((s.xp - rk.min) / (nx.min - rk.min) * 100) : 100;
+  const acc = s.stats.answered ? Math.round(s.stats.correct / s.stats.answered * 100) : 0;
+  const earned = Badges.list.filter(b => s.badges[b.id]).length;
+  const groups = {};
+  Badges.list.forEach(b => { (groups[b.cat] = groups[b.cat] || []).push(b); });
+  const badgeCard = b =>
+    '<div class="badge" data-on="' + (s.badges[b.id] ? 1 : 0) + '" title="' + esc(b.desc) + '">' +
+      '<span class="badge__i">' + (s.badges[b.id] ? b.icon : "🔒") + '</span>' +
+      '<span class="badge__n">' + esc(b.name) + '</span>' +
+      '<span class="badge__d">' + esc(s.badges[b.id] ? b.desc : (b.hint || b.desc)) + '</span></div>';
+  const badges = Object.keys(groups).map(cat => {
+    const list = groups[cat], got = list.filter(b => s.badges[b.id]).length;
+    return '<div style="display:grid;gap:6px">' +
+      '<div class="row-b"><span class="kicker">' + esc(BADGE_CATS[cat] || cat) + '</span>' +
+      '<span class="kicker">' + got + ' / ' + list.length + '</span></div>' +
+      '<div class="badges">' + list.map(badgeCard).join("") + '</div></div>';
+  }).join('<div class="rule"></div>');
+  const vis = Worlds.visible();
+  const heat = vis.map(w => {
+    const p = Prog.worldProgress(w.id);
+    const stt = p.pct === 100 ? "ok" : p.pct > 0 ? "mid" : "low";
+    return '<div data-s="' + stt + '" title="' + esc(w.title) + '">' + pad2(w.num) + '</div>';
+  }).join("");
+  host.innerHTML =
+    '<div class="stack">' +
+      '<div class="row-b"><div><div class="kicker">الملف</div><h1 class="h1">' + rk.name + '</h1></div>' +
+      '<div style="text-align:left"><div class="bignum" style="font-size:2.4rem">' + s.xp.toLocaleString("en-US") + '</div><div class="kicker">XP</div></div></div>' +
+      '<div class="bar"><i class="acc" style="width:' + prog + '%"></i></div>' +
+      '<div class="kicker">' + (nx ? "الرتبة التالية: " + nx.name + " عند " + nx.min + " XP" : "أعلى رتبة ✔") + '</div>' +
+      '<div class="grid-3">' +
+        stat("مستويات مجتازة", Worlds.order.filter(id => ["passed", "shaky"].indexOf(State.level(id).state) >= 0).length + " / " + Worlds.order.length) +
+        stat("دقة الإجابات", acc + "%") +
+        stat("أسئلة مُجابة", s.stats.answered) +
+        stat("أيام متتالية", s.streak.count || 0) +
+      '</div>' +
+      '<div class="rule"></div><div class="h2">خريطة حرارية للعوالم</div><div class="heat">' + heat + '</div>' +
+      '<div class="rule"></div>' +
+      '<div class="row-b"><h2 class="h2">الشارات</h2><span class="chip">' + earned + ' / ' + Badges.list.length + '</span></div>' +
+      '<div class="stack-t">' + badges + '</div>' +
+      (s.log.length ? '<div class="rule"></div><div class="h2">آخر النشاطات</div>' +
+        s.log.slice(0, 8).map(x => '<div class="row-b" style="border-bottom:var(--rule);padding:6px 0"><span style="font-size:.85rem">' + esc(x.txt) + '</span><span class="kicker">' + fmtDate(x.t) + '</span></div>').join("") : '') +
+    '</div>';
+};
+function stat(label, val) {
+  return '<div class="card"><div class="stat"><b class="mono">' + val + '</b><span class="kicker">' + label + '</span></div></div>';
+}
+
+/* ─────────── الإعدادات ─────────── */
+UI.settings = async function (host) {
+  const st = State.s.settings;
+  host.innerHTML =
+    '<div class="stack">' +
+      '<div class="kicker">الإعدادات</div><h1 class="h1">التفضيلات</h1>' +
+      '<div class="field"><label>المسار الدراسي</label>' +
+        '<div class="seg"><button data-act="cfg-track" data-v="civil" aria-pressed="' + (State.s.profile.track === "civil") + '">مدني</button>' +
+        '<button data-act="cfg-track" data-v="arch" aria-pressed="' + (State.s.profile.track === "arch") + '">معماري</button></div>' +
+        '<span class="kicker">المسار المعماري يُخفي World 5 تلقائيًا.</span></div>' +
+      switchRow("الوضع الليلي", "cfg-theme", st.theme === "dark") +
+      switchRow("تباين عالٍ", "cfg-contrast", !!st.highContrast) +
+      switchRow("إيقاف الحركات", "cfg-motion", !st.motion) +
+      switchRow("شرح الرموز التفاعلي", "cfg-symbols", !!st.symbols) +
+      switchRow("أصوات الإنجاز", "cfg-sound", !!st.sound) +
+      '<span class="kicker">نغمات رسمية قصيرة وهادئة عند الإجابة الصحيحة واجتياز المستوى والشارات.</span>' +
+      '<div><button class="btn btn--sm btn--ghost" data-act="snd-test">▶ جرّب الصوت</button></div>' +
+      '<div class="field"><label>حجم الخط</label><div class="seg">' +
+        [0.9, 1, 1.15, 1.3].map(v => '<button data-act="cfg-font" data-v="' + v + '" aria-pressed="' + (st.fontScale === v) + '">' + Math.round(v * 100) + '%</button>').join("") +
+      '</div></div>' +
+      '<div class="rule"></div>' +
+      '<div class="btnrow">' +
+        '<button class="btn" data-act="go" data-to="placement">إعادة اختبار تحديد المستوى</button>' +
+        '<button class="btn btn--ghost" data-act="export">تصدير التقدم</button>' +
+        '<button class="btn btn--ghost" data-act="import">استيراد</button>' +
+      '</div>' +
+      '<div class="rule"></div>' +
+      (LS.ok ? '' : '<div class="note">تحذير: التخزين المحلي (localStorage) معطّل في هذا السياق — سيبقى التقدم داخل الجلسة الحالية فقط. شغّل التطبيق عبر سيرفر محلي (<span class="mono">python3 -m http.server</span>) لحفظ دائم.</div>') +
+      '<button class="btn btn--ghost" data-act="reset">إعادة تعيين كل التقدم</button>' +
+      '<div class="rule"></div>' +
+      '<div class="kicker">عن التطبيق</div>' +
+      '<div class="about" style="font-size:.86rem;opacity:.92;white-space:pre-line;line-height:1.9">' +
+        'RCC Lab — تطبيق تعليمي تفاعلي لمقرر الخرسانة المسلحة مع شرح اساسياته. 7 عوالم · 30 مستوى · 1200 سؤال ·بدون إنترنت. رسومات توضيحية، طريقة حديثة في التعليم.\n\n' +
+        'الإصدار ' + APP_VERSION + '\n\n' +
+        'تصميم وتطوير: ' + APP_DEV + ' + AI\n' +
+        'مراجعة: ' + APP_REVIEWER + '\n\n' +
+        APP_PHONE + '\n\n' +
+        'نسألكم الدعاء' +
+      '</div>' +
+    '</div>';
+};
+function switchRow(label, act, on) {
+  return '<div class="switch"><span>' + label + '</span>' +
+    '<button data-act="' + act + '" data-v="' + (on ? 0 : 1) + '" aria-pressed="' + (on ? "true" : "false") + '">' + (on ? "مفعّل" : "معطّل") + '</button></div>';
+}
+
+/* ─────────── اختبار تحديد المستوى ─────────── */
+const Placement = {
+  data: null, m1: 0, m2: 0, m1done: false, stage: 0,
+  idx: 0, curLevel: 0, errs: [0, 0, 0, 0], asked: 0, maxQs: 12, current: null, results: [],
+  async init() {
+    this.data = await Data.get("placement.json");
+    this.m1 = 0; this.m2 = 0; this.m1done = false; this.idx = 0; this.curLevel = 0;
+    this.errs = [0, 0, 0, 0]; this.asked = 0; this.results = [];
+    this.m1Qs = await Bank.forPlacement(pickN(this.data.screening.questions, 6));
+    this.cps = this.data.adaptive.checkpoints;
+  },
+  async run(host) {
+    await this.init();
+    if (!this.m1Qs.length) { Toast.show("تعذّر تحميل أسئلة التحديد"); Router.go("tree"); return; }
+    Session.start("placement", this.m1Qs, "placement", { timed: true, seconds: 15 });
+    document.body.classList.add("quiz-mode");
+    this.stage = 1;
+    host.innerHTML = this.introHTML(1);
+  },
+  introHTML(stage) {
+    const t = stage === 1 ? "المرحلة 1 — أسئلة تأهيلية" : "المرحلة 2 — التحديد المتدرج";
+    const d = stage === 1 ? "6 أسئلة سريعة (رياضيات · فيزياء · مثلثات · وحدات) · 15 ثانية لكل سؤال · عتبة الاجتياز 4/6"
+      : "كل إجابة صحيحة ترفعك مستوى، و3 أخطاء في مستوى واحد تحدد نقطة انطلاقك · 12 سؤالًا كحد أقصى";
+    return '<div class="stack">' +
+      '<div class="kicker">اختبار تحديد المستوى</div>' +
+      '<h1 class="h1">' + t + '</h1>' +
+      '<p class="lead">' + d + '</p>' +
+      '<div class="card"><div class="stack-t">' +
+        '<div class="kicker">تقدّم المرحلة</div>' +
+        '<div class="bar"><i class="acc" style="width:' + (stage === 1 ? 33 : 66) + '%"></i></div>' +
+      '</div></div>' +
+      '<button class="btn btn--cta btn--block" data-act="pl-start">ابدأ</button>' +
+      '<button class="btn btn--ghost btn--block" data-act="pl-skip">تخطَّ وابدأ من World 0</button>' +
+      '</div>';
+  },
+  async startStage2() {
+    this.stage = 2;
+    const ids = pickN(this.cps.W1, 10);
+    const qs = await Bank.forPlacement(ids);
+    Session.start("placement", qs, "placement", {});
+    document.body.classList.add("quiz-mode");
+    Router.go("placementrun");
+  },
+  /** بعد كل إجابة في المرحلة 2: تحرّك تكيفي */
+  afterAdaptive(ok) {
+    const cap = State.s.profile.track === "arch" ? 1 : 3;
+    if (ok) { this.curLevel = Math.min(cap, this.curLevel + 1); }
+    else {
+      this.errs[this.curLevel]++;
+      this.curLevel = Math.max(0, this.curLevel - 1);
+    }
+    this.asked++;
+    if (this.errs.some(e => e >= 3) || this.asked >= this.maxQs) return false;
+    return true;
+  },
+  async nextAdaptiveQuestion() {
+    const keys = ["W1", "W2", "W3", "W4"];
+    const key = keys[clamp(this.curLevel, 0, 3)];
+    const pool = this.cps[key] || [];
+    const usedIds = (Session.cur.qs || []).map(q => q.id);
+    const remain = pool.filter(id => usedIds.indexOf(id) < 0);
+    const pick = remain.length ? pickN(remain, 1) : pickN(pool, 1);
+    const qs = await Bank.forPlacement(pick);
+    if (!qs.length) return false;
+    Session.cur.qs.push(qs[0]);
+    return true;
+  },
+  /** استلام نتيجة المرحلة الأولى */
+  step(sum) {
+    const correct = Session.cur.answers.filter(a => a.ok).length;
+    this.m1 = correct;
+    this.m1done = true;
+    if (correct < 4) { this.finish(); return; }
+    this.startStage2();
+  },
+  /** بعد المرحلة 2 (تُستدعى عند نهاية الجلسة) */
+  async nextAdaptive() {
+    const correct = Session.cur.answers.filter(a => a.ok).length;
+    const lastOk = Session.cur.answers.length ? Session.cur.answers[Session.cur.answers.length - 1].ok : false;
+    this.m2 = correct;
+    const cont = this.afterAdaptive(lastOk);
+    if (!cont) { this.finish(); return false; }
+    const more = await this.nextAdaptiveQuestion();
+    if (!more) { this.finish(); return false; }
+    Session.cur.i++;
+    Session.cur.perStart = now();
+    renderQuestion($("#screen"));
+    return true;
+  },
+  decide() {
+    const m1 = this.m1, m2 = this.m2;
+    if (m1 <= 3) return { w: "W0", l: "L0.1" };
+    if (m1 <= 5) return { w: "W0", l: "L0.1", alt: "W1" };
+    if (m2 <= 4) return { w: "W1", l: "L1.1" };
+    if (m2 <= 8) return { w: "W2", l: "L2.1" };
+    return { w: "W4", l: "L4.1" };
+  },
+  async finish() {
+    const dec = this.decide();
+    const detail = {
+      m1: this.m1, m2: this.m2, start: dec.w, level: dec.l, alt: dec.alt || null,
+      date: now(), perWorld: { W0: this.m1, W1: this.errs[0], W2: this.errs[1], W3: this.errs[2], W4: this.errs[3] }
+    };
+    State.s.placement = detail;
+    Prog.setStart(dec.l);
+    // المسار المعماري: إلزام مراجعة World 1
+    if (State.s.profile.track === "arch") { ["L1.1", "L1.2"].forEach(id => { if (State.level(id).state === "locked") State.level(id).state = "open"; }); }
+    Badges.grant("B01");
+    Badges.eval({});
+    State.save();
+    Session.cur = null;
+    document.body.classList.remove("quiz-mode");
+    UI._placementResult = detail;
+    Router.go("placementresult");
+  }
+};
+UI.placement = async function (host) { Placement.stage = 0; await Placement.run(host); };
+UI.placementrun = async function (host) { document.body.classList.add("quiz-mode"); renderQuestion(host); };
+UI.placementresult = async function (host) {
+  const d = UI._placementResult || State.s.placement;
+  if (!d) { Router.go("tree"); return; }
+  const vis = Worlds.visible();
+  const scoreOf = w => {
+    const v = d.perWorld[w];
+    if (w === "W0") return d.m1 >= 5 ? "ok" : d.m1 >= 4 ? "mid" : "low";
+    const errs = v || 0;
+    return errs === 0 ? "ok" : errs <= 1 ? "mid" : "low";
+  };
+  const wInfo = id => (Worlds.list || []).find(w => w.id === id);
+  const lw = wInfo(d.start);
+  host.innerHTML =
+    '<div class="stack">' +
+      '<div class="kicker">نتيجة اختبار تحديد المستوى</div>' +
+      '<h1 class="h1">ابدأ من ' + esc((lw && lw.title) || d.start) + '</h1>' +
+      '<div class="score"><div class="bignum">' + pad2((lw && lw.num) || 0) + '</div>' +
+        '<div class="stack-t"><div class="h2">' + esc(d.level) + ' — ' + esc(Worlds.levelInfo(d.level).title || "") + '</div>' +
+        '<div class="row"><span class="chip">المرحلة 1: ' + d.m1 + '/6</span><span class="chip">المرحلة 2: ' + d.m2 + '/12</span>' +
+        (d.alt ? '<span class="chip chip--warn">أو ' + d.alt + ' حسب الفرع</span>' : '') + '</div></div></div>' +
+      '<div class="h3">خريطة حرارية لأدائك</div>' +
+      '<div class="heat">' + vis.map(w => '<div data-s="' + scoreOf(w.id) + '" title="' + esc(w.title) + '">' + pad2(w.num) + '</div>').join("") + '</div>' +
+      '<div class="kicker">أخضر = إتقان · أصفر = متوسط · أحمر = يحتاج أساسيات</div>' +
+      (State.s.profile.track === "arch" ? '<div class="note">مسار المعماري: أضفنا لك مراجعة World 1 (L1.1 و L1.2) قبل الانطلاق.</div>' : '') +
+      '<div class="btnrow">' +
+        '<button class="btn btn--cta" data-act="go" data-to="lesson/' + d.level + '">ابدأ الآن</button>' +
+        '<button class="btn" data-act="pl-details">أرني التفاصيل</button>' +
+        '<button class="btn btn--ghost" data-act="go" data-to="tree">الخريطة</button>' +
+      '</div>' +
+      '<div id="plDetails"></div>' +
+    '</div>';
+};
+
+/* ─────────── بطاقة شرح الرموز ─────────── */
+async function openSym(el) {
+  const d = el.dataset;
+  State.s.stats.symbols = (State.s.stats.symbols || 0) + 1;
+  Snd.tap();
+  const lesson = d.lesson || "";
+  const nm = await symName(d.sym);
+  const panel = $("#sheetPanel");
+  panel.innerHTML =
+    '<button class="sheet__x" data-act="sheet-close" aria-label="إغلاق">✕</button>' +
+    '<div class="stack-t">' +
+      '<div class="kicker">شرح الرمز</div>' +
+      '<div class="h1 mono" id="sheetTitle" style="font-size:2rem">' + esc(d.sym) + '</div>' +
+      (nm ? '<div class="h3">' + esc(nm) + '</div>' : '') +
+      '<dl class="kv">' +
+        '<dt>القيمة</dt><dd class="mono">' + (d.val ? esc(d.val) + " " + esc(d.unit || "") : "—") + '</dd>' +
+        '<dt>الوحدة</dt><dd>' + esc(d.unit || "بلا وحدة") + '</dd>' +
+        '<dt>المصدر</dt><dd>' + esc(d.source || "—") + '</dd>' +
+        '<dt>الملاحظة</dt><dd>' + esc(d.note || "—") + '</dd>' +
+        '<dt>المرجع</dt><dd class="mono">' + esc(d.ref || "—") + '</dd>' +
+      '</dl>' +
+      '<div class="btnrow">' +
+        (lesson ? '<button class="btn btn--sm" data-act="go" data-to="lesson/' + lesson + '" data-act2="sheet-close">اشرح أكثر — درس ' + esc(lesson) + '</button>' : '') +
+        '<button class="btn btn--cta btn--sm" data-act="sheet-close">فهمت</button>' +
+      '</div>' +
+    '</div>';
+  $("#sheet").setAttribute("data-open", "1");
+}
+function closeSheet() { $("#sheet").setAttribute("data-open", "0"); }
+
+/** اسم الرمز عربيًا + المقابل الإنجليزي (من symbols.json) */
+let _SYM_INDEX = null;
+async function symName(sym) {
+  if (!_SYM_INDEX) {
+    const S = await Data.get("symbols.json") || [];
+    _SYM_INDEX = {};
+    (S || []).forEach(x => { _SYM_INDEX[x.sym] = x; });
+  }
+  const e = _SYM_INDEX[sym];
+  if (!e) return "";
+  return e.en ? e.name + " (" + e.en + ")" : e.name;
+}
+
+/* ─────────── «اشرح أكثر»: بطاقات الشرح الموسّع من explanations.json ─────────── */
+async function openExplain(lesson) {
+  const E = (await Data.get("explanations.json")) || {};
+  const keys = Object.keys(E).filter(k => (E[k] || {}).lesson === lesson);
+  if (!keys.length) { closeSheet(); Router.go("lesson/" + lesson); return; }
+  const panel = $("#sheetPanel");
+  panel.innerHTML =
+    '<button class="sheet__x" data-act="sheet-close" aria-label="إغلاق">✕</button>' +
+    '<div class="stack">' +
+      '<div class="kicker">اشرح أكثر — درس ' + esc(lesson) + '</div>' +
+      keys.map(k => {
+        const c = E[k];
+        return '<div class="card" style="display:grid;gap:6px">' +
+            '<div class="h3">' + esc(c.title || "") + '</div>' +
+            '<p style="font-size:.9rem;opacity:.9">' + esc(c.body || "") + '</p>' +
+            (c.eq ? '<div class="eq">' + c.eq + '</div>' : "") +
+            ((c.steps && c.steps.length)
+              ? '<ol style="padding-inline-start:18px;font-size:.86rem;opacity:.9;display:grid;gap:4px">' +
+                c.steps.map(x => '<li>' + esc(x) + '</li>').join("") + "</ol>" : "") +
+            (c.ref ? '<div class="kicker">' + esc(c.ref) + "</div>" : "") +
+          "</div>";
+      }).join("") +
+      '<div class="btnrow">' +
+        '<button class="btn btn--sm" data-act="go" data-to="lesson/' + esc(lesson) + '">افتح الدرس</button>' +
+        '<button class="btn btn--cta btn--sm" data-act="sheet-close">فهمت</button>' +
+      "</div>" +
+    "</div>";
+  $("#sheet").setAttribute("data-open", "1");
+}
+
+/** شرح رقم في مثال محلول: من أين جاء؟ */
+function openNum(el) {
+  const d = el.dataset;
+  const box = el.closest(".eq") || el.closest("p") || el.parentElement;
+  const ctx = box ? box.textContent.replace(/\s+/g, " ").trim() : "";
+  const panel = $("#sheetPanel");
+  panel.innerHTML =
+    '<button class="sheet__x" data-act="sheet-close" aria-label="إغلاق">✕</button>' +
+    '<div class="stack-t">' +
+      '<div class="kicker">من أين جاء هذا الرقم؟</div>' +
+      '<div class="h1 mono" style="font-size:2rem">' + esc(d.n || "") +
+        (d.u ? ' <span style="font-size:1.1rem;opacity:.8">' + esc(d.u) + '</span>' : '') + '</div>' +
+      '<p class="lead" style="margin:0">' + esc(d.why || "لا يتوفر شرح إضافي لهذا الرقم.") + '</p>' +
+      (ctx ? '<div class="kicker">سياقه في المثال</div><div class="eq" style="font-size:.9rem">' + esc(ctx) + '</div>' : '') +
+      '<div class="note" style="font-size:.82rem">الأرقام المكتوبة بخط منقّط قابلة للمس — اضغط أي رقم أو رمز لترى مصدره.</div>' +
+      '<div class="btnrow"><button class="btn btn--cta btn--sm" data-act="sheet-close">فهمت</button></div>' +
+    '</div>';
+  $("#sheet").setAttribute("data-open", "1");
+  Snd.tap();
+}
+
+/* ─────────── معالج النقر العام ─────────── */
+document.addEventListener("click", function (ev) {
+  const sym = ev.target.closest(".sym");
+  if (sym && !document.body.classList.contains("quiz-mode") && State.s.settings.symbols) { openSym(sym); return; }
+  const num = ev.target.closest(".num");
+  if (num && !document.body.classList.contains("quiz-mode")) { openNum(num); return; }
+  const el = ev.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act, v = el.dataset.v;
+  switch (act) {
+    case "sheet-close": closeSheet(); break;
+    case "splash-done": splashDone(); break;
+    case "go": closeSheet(); Router.go(el.dataset.to); break;
+    case "set-track":
+      State.s.profile.track = el.dataset.track; State.s.profile.onboarded = true; State.save();
+      Toast.show("المسار: " + (el.dataset.track === "civil" ? "مدني" : "معماري"), "ok");
+      Router.render();
+      break;
+    case "change-track":
+      State.s.profile.track = null; State.s.profile.onboarded = false; State.save();
+      Router.render();
+      break;
+    case "start-begin":
+      State.s.placement = State.s.placement || { skipped: true, start: "W0", level: "L0.1", date: now(), m1: 0, m2: 0, perWorld: {} };
+      Prog.setStart("L0.1"); State.save(); Router.go("lesson/L0.1");
+      break;
+    case "lesson-prev": UI._lesson.i = Math.max(0, UI._lesson.i - 1); renderLessonStep($("#screen")); break;
+    case "lesson-next": UI._lesson.i = Math.min(UI._lesson.steps.length - 1, UI._lesson.i + 1); renderLessonStep($("#screen")); break;
+    case "start-quiz": startLevelQuiz(el.dataset.id); break;
+    case "skip-q": skipQuestion(); break;
+    case "quit-quiz":
+      if (confirm("الخروج من الجلسة؟ لن تُحتسب النقاط.")) { Session.stopTimer(); Session.cur = null; Router.go("tree"); }
+      break;
+    case "opt":
+      if (Cur.done) return;
+      Snd.tick();
+      Cur.sel = +el.dataset.i;
+      $$(".opt").forEach(o => o.removeAttribute("data-sel"));
+      el.setAttribute("data-sel", "1");
+      submitAnswer();
+      break;
+    case "multi":
+      if (Cur.done) return;
+      Snd.tick();
+      el.setAttribute("data-sel", el.getAttribute("data-sel") === "1" ? "0" : "1");
+      break;
+    case "m-left":
+      if (Cur.done) return;
+      $$("#mLeft .opt").forEach(o => o.removeAttribute("data-sel"));
+      el.setAttribute("data-sel", "1");
+      Cur._left = +el.dataset.i;
+      Snd.tick();
+      break;
+    case "m-right": {
+      if (Cur.done) return;
+      const li = Cur._left;
+      if (li === undefined) { Toast.show("اختر العنصر من العمود الأول أولًا"); return; }
+      Cur.pairs[li] = +el.dataset.i;
+      // إلغاء أي وصل سابق لنفس العنصر الأيمن
+      Object.keys(Cur.pairs).forEach(k => { if (k != li && Cur.pairs[k] === +el.dataset.i) delete Cur.pairs[k]; });
+      // أزل التمييز عن كل العناصر ثم ميّز المختارين
+      $$("#mLeft .opt").forEach(o => o.removeAttribute("data-sel"));
+      $$("#mRight .opt").forEach(o => o.removeAttribute("data-sel"));
+      const left = $$("#mLeft .opt")[li];
+      if (left) {
+        left.setAttribute("data-sel", "1");
+        left.querySelector(".opt__k").textContent = el.dataset.pos;
+        left.setAttribute("data-paired", "1");
+      }
+      el.setAttribute("data-sel", "1");
+      el.setAttribute("data-paired", "1");
+      Cur._left = undefined;
+      updateMatchStatus();
+      Snd.tick();
+      break;
+    }
+    case "m-undo": {
+      if (Cur.done) return;
+      const keys = Object.keys(Cur.pairs);
+      if (!keys.length) { Toast.show("لا يوجد وصل للتراجع عنه"); return; }
+      delete Cur.pairs[keys[keys.length - 1]];
+      refreshMatchUI();
+      break;
+    }
+    case "m-clear": {
+      if (Cur.done) return;
+      Cur.pairs = {}; Cur._left = undefined;
+      refreshMatchUI();
+      break;
+    }
+    case "ord": {
+      if (Cur.done) return;
+      Snd.tick();
+      const i = +el.dataset.i;
+      if (Cur.seq.indexOf(i) >= 0) return;
+      Cur.seq.push(i);
+      el.querySelector(".opt__k").textContent = String(Cur.seq.length);
+      el.setAttribute("data-sel", "1");
+      break;
+    }
+    case "ord-reset":
+      Cur.seq = [];
+      $$("#ordList .opt").forEach(o => { o.removeAttribute("data-sel"); o.querySelector(".opt__k").textContent = "·"; });
+      break;
+    case "check": submitAnswer(); break;
+    case "next-q": {
+      const sc = Session.cur;
+      if (sc && sc.mode === "placement") {
+        if (Placement.stage === 1) {
+          if (Session.next()) renderQuestion($("#screen")); else Placement.step(Session.summary());
+        } else {
+          Placement.nextAdaptive();
+        }
+        break;
+      }
+      if (Session.next()) renderQuestion($("#screen")); else finishQuiz();
+      break;
+    }
+    case "acc": {
+      const acc = el.closest(".acc");
+      const open = acc.getAttribute("data-open") === "1";
+      acc.setAttribute("data-open", open ? "0" : "1");
+      el.querySelector(".mono").textContent = open ? "+" : "−";
+      break;
+    }
+    case "more": openExplain(el.dataset.lesson); break;
+    case "start-review": startReviewSession(); break;
+    case "pl-start":
+      if (Placement.stage === 1) { Router.go("placementrun"); }
+      break;
+    case "pl-skip":
+      State.s.placement = { skipped: true, start: "W0", level: "L0.1", date: now(), m1: 0, m2: 0, perWorld: {} };
+      Prog.setStart("L0.1"); State.save(); Router.go("lesson/L0.1");
+      break;
+    case "pl-details": {
+      const d = UI._placementResult || State.s.placement || {};
+      $("#plDetails").innerHTML = '<div class="card"><div class="stack-t">' +
+        '<div class="kicker">مصفوفة القرار</div>' +
+        '<table style="width:100%;font-size:.85rem;border-collapse:collapse">' +
+        '<tr style="border-bottom:var(--rule)"><th style="text-align:right">نتيجة م1</th><th style="text-align:right">نتيجة م2</th><th style="text-align:right">نقطة البداية</th></tr>' +
+        '<tr><td>0–3/6</td><td>—</td><td>World 0</td></tr>' +
+        '<tr><td>4–5/6</td><td>—</td><td>World 0 (أو 1 حسب الفرع)</td></tr>' +
+        '<tr><td>6/6</td><td>0–4</td><td>World 1</td></tr>' +
+        '<tr><td>6/6</td><td>5–8</td><td>World 2</td></tr>' +
+        '<tr><td>6/6</td><td>9–12</td><td>World 4</td></tr>' +
+        '</table>' +
+        '<div class="kicker">نتيجتك: م1 = ' + (d.m1 || 0) + '/6 · م2 = ' + (d.m2 || 0) + '/12 ⟹ ' + (d.start || "W0") + '</div>' +
+        '</div></div>';
+      break;
+    }
+    case "cfg-track":
+      State.s.profile.track = v; State.save(); Toast.show("تغيّر المسار", "ok"); Router.render(); break;
+    case "cfg-theme":
+      State.s.settings.theme = v === "1" ? "dark" : "light"; State.applySettings(); State.save(); Router.render(); break;
+    case "cfg-contrast":
+      State.s.settings.highContrast = v === "1"; State.applySettings(); State.save(); Router.render(); break;
+    case "cfg-motion":
+      State.s.settings.motion = !(v === "1"); State.applySettings(); State.save(); Router.render(); break;
+    case "cfg-symbols":
+      State.s.settings.symbols = v === "1"; State.applySettings(); State.save(); Router.render(); break;
+    case "cfg-sound": {
+      const on = v === "1";
+      State.s.settings.sound = on; State.applySettings(); State.save(); Router.render();
+      if (on) { Snd.init(); Snd.ok(); Toast.show("الأصوات مفعّلة", "ok"); } else Toast.show("الأصوات متوقفة");
+      break;
+    }
+    case "snd-test": Snd.init(); Snd.level(); Toast.show("هذه نغمة الإنجاز", "ok"); break;
+    case "cfg-font":
+      State.s.settings.fontScale = parseFloat(v); State.applySettings(); State.save(); Router.render(); break;
+    case "export": {
+      const blob = new Blob([JSON.stringify(State.s, null, 1)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "rc-progress.json"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      Toast.show("حُفظ ملف التقدم", "ok");
+      break;
+    }
+    case "import": {
+      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/json";
+      inp.onchange = () => {
+        const f = inp.files[0]; if (!f) return;
+        const fr = new FileReader();
+        fr.onload = () => {
+          try {
+            const o = JSON.parse(fr.result);
+            if (o && o.v === 1) { State.s = Object.assign(defaultState(), o); State.applySettings(); State.save(); Toast.show("تم الاستيراد", "ok"); Router.render(); }
+            else Toast.show("ملف غير صالح", "bad");
+          } catch (e) { Toast.show("تعذّر القراءة", "bad"); }
+        };
+        fr.readAsText(f);
+      };
+      inp.click();
+      break;
+    }
+    case "reset":
+      if (confirm("سيُمحى كل التقدم والنقاط والشارات. هل أنت متأكد؟")) {
+        State.reset(); Toast.show("تم إعادة التعيين"); Router.go("splash");
+      }
+      break;
+  }
+}, false);
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closeSheet();
+});
+
+async function startLevelQuiz(id) {
+  const qs = await Bank.drawSession(id, 0);
+  Session.start(id, qs, "quiz", {});
+  State.s.stats.quizzes++;
+  document.body.classList.add("quiz-mode");
+  Router.go("quiz/" + id);
+}
+
+/* ─────────── التشغيل ─────────── */
+(async function init() {
+  await State.boot();
+  await Worlds.load();
+  await Badges.load();
+  // الأصوات مفعّلة افتراضيًا للمستخدمين القدامى الذين لم يُسجّل الإعداد بعد
+  if (typeof State.s.settings.sound !== "boolean") State.s.settings.sound = true;
+  // منح الشارات المستحقّة عن التقدّم السابق (الشارات تُحسب من الإحصاءات التراكمية)
+  Badges.eval({ boot: true }); State.save();
+  window.RCLAB = { State: State, Worlds: Worlds, Data: Data, Router: Router, Session: Session, Bank: Bank, Prog: Prog, LSok: LS.ok, Badges: Badges, Snd: Snd, UI: UI, APP_VERSION: APP_VERSION, APP_DEV: APP_DEV };
+  const brandEl = $("#tbBrand");
+  if (brandEl) brandEl.innerHTML = logoSVG(22, "brandmark");
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    try { navigator.serviceWorker.register("sw.js"); } catch (e) {}
+  }
+  window.addEventListener("hashchange", () => Router.render());
+  // شاشة البداية تُعرض في كل تشغيل (تتضمن ملخّص التقدّم) — والانتقال التالي بحسب الحالة
+  State.s.profile.splashShown = true; State.save();
+  location.hash = "#/splash"; await Router.render();
+})();
+
+</script>
+</body>
+</html>
