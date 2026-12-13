@@ -1326,7 +1326,7 @@ UI.start = async function (host) {
           '<span class="chip chip--acc">هدفك: ' + (track === "civil" ? "مدني" : "معماري") + '</span>' +
         '</div>' +
         '<div class="h2">خطة التعلّم الموحدة</div>' +
-        '<p class="lead">30 مستوى في 7 عوالم: اقرأ الدرس، اختبر نفسك، ثم راجع المتباعدة — والهدف يوجّه التوصيات فقط.</p>' +
+        '<p class="lead">' + ((Worlds.order || []).length || 32) + ' مستوى في ' + ((Worlds.list || []).length || 7) + ' عوالم: اقرأ الدرس، اختبر نفسك، ثم راجع المتباعدة — والهدف يوجّه التوصيات فقط.</p>' +
         '<div class="trackmeta"><span>أنهيت ' + doneLv + ' من ' + (Worlds.order.length || 30) + ' مستوى</span>' +
           '<span class="dot-sep">·</span><span>' + (State.s.xp || 0) + ' XP</span></div>' +
         '<div class="btnrow">' +
@@ -2601,7 +2601,7 @@ UI.settings = async function (host) {
       '<div class="field"><label>هدفك (للمساعدة والتوصيات)</label>' +
         '<div class="seg"><button data-act="cfg-track" data-v="civil" aria-pressed="' + (State.s.profile.track === "civil") + '">مدني</button>' +
         '<button data-act="cfg-track" data-v="arch" aria-pressed="' + (State.s.profile.track === "arch") + '">معماري</button></div>' +
-        '<span class="kicker">مسار واحد يضم كل العوالم (7 عوالم · 30 مستوى) — الهدف يؤثر على التوصيات فقط.</span></div>' +
+        '<span class="kicker">مسار واحد يضم كل العوالم (' + ((Worlds.list || []).length || 7) + ' عوالم · ' + ((Worlds.order || []).length || 32) + ' مستوى) — الهدف يؤثر على التوصيات فقط.</span></div>' +
       switchRow("إخفاء المستويات المتقدمة", "cfg-hideadv", !!st.hideAdvanced) +
       switchRow("الوضع الليلي", "cfg-theme", st.theme === "dark") +
       switchRow("تباين عالٍ", "cfg-contrast", !!st.highContrast) +
@@ -2626,7 +2626,7 @@ UI.settings = async function (host) {
       '<div class="rule"></div>' +
       '<div class="kicker">عن التطبيق</div>' +
       '<div class="about" style="font-size:.86rem;opacity:.92;white-space:pre-line;line-height:1.9">' +
-        'RCC Lab — تطبيق تعليمي تفاعلي لمقرر الخرسانة المسلحة مع شرح اساسياته. 7 عوالم · 30 مستوى · 1200 سؤال ·بدون إنترنت. رسومات توضيحية، طريقة حديثة في التعليم.\n\n' +
+        'RCC Lab — تطبيق تعليمي تفاعلي لمقرر الخرسانة المسلحة مع شرح اساسياته. ' + ((Worlds.list || []).length || 7) + ' عوالم · ' + ((Worlds.order || []).length || 32) + ' مستوى · بدون إنترنت. رسومات توضيحية، طريقة حديثة في التعليم.\n\n' +
         'الإصدار ' + APP_VERSION + '\n\n' +
         'تصميم وتطوير: ' + APP_DEV + ' + AI\n' +
         'مراجعة: ' + APP_REVIEWER + '\n\n' +

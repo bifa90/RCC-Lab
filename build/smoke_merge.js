@@ -54,8 +54,8 @@ function check(name, cond, extra) {
   const tids = Object.keys(flat);
   const adv = tids.filter(id => flat[id].tier === 'advanced');
   const basic = tids.filter(id => flat[id].tier === 'basic');
-  check('30 مستوى موسومة', tids.length === 30 && adv.length + basic.length === 30, tids.length);
-  check('5 متقدم (W5) و25 أساسي', adv.length === 5 && basic.length === 25, adv.join(','));
+  check('كل المستويات موسومة', tids.length >= 30 && adv.length + basic.length === tids.length, tids.length);
+  check('المتقدم = 5 (W5) والباقي أساسي', adv.length === 5 && basic.length === tids.length - 5, adv.join(','));
   check('المتقدم = L5.x بالكامل', adv.every(id => id.indexOf('L5.') === 0), adv.join(','));
 
   console.log('== worlds visibility (مسار واحد) ==');
@@ -97,7 +97,7 @@ function check(name, cond, extra) {
   R.State.level('L5.1').state = 'passed';
   const p5 = R.Prog.worldProgress('W5');
   check('تقدم W5 يُحتسب (1/5) والمستوى مخفي', p5.done === 1 && p5.total === 5, JSON.stringify(p5));
-  check('الإنجاز يشمل كل المستويات', R.Worlds.order.length === 30);
+  check('الإنجاز يشمل كل المستويات', R.Worlds.order.length === tids.length, R.Worlds.order.length);
 
   console.log('== الهدف توصيات فقط ==');
   R.State.s.settings.hideAdvanced = false;
