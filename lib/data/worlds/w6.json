@@ -1,43 +1,47 @@
 {
- "id": "W6",
- "num": 6,
- "code": "RC-06",
- "title": "التفاصيل والكود والتطبيقات",
- "track": "both",
- "ref": "Foundations Eng. · Bridges Eng. · Dams & Hydraulic Structures (مبسّطة)",
- "brief": "ما يجعل التصميم قابلًا للتنفيذ: التماسك، التفاصيل، الكود، ومشروع متكامل.",
- "levels": [
-  {
-   "id": "L6.1",
-   "index": 1,
-   "title": "طول التماسك والتراكب",
-   "brief": "انتقال القوة من الحديد إلى الخرسانة.",
-   "track": "both",
-   "xp_pass": 50
-  },
-  {
-   "id": "L6.2",
-   "index": 2,
-   "title": "تفاصيل التسليح والرسومات التنفيذية",
-   "brief": "قراءة وإنتاج رسومات التسليح.",
-   "track": "both",
-   "xp_pass": 50
-  },
-  {
-   "id": "L6.3",
-   "index": 3,
-   "title": "مقدمة ACI 318 / Eurocode 2",
-   "brief": "فلسفتا التصميم وحدود كل كود.",
-   "track": "both",
-   "xp_pass": 50
-  },
-  {
-   "id": "L6.4",
-   "index": 4,
-   "title": "مشروع تصميم متكامل",
-   "brief": "من البلاطة إلى القاعدة في مسار واحد.",
-   "track": "both",
-   "xp_pass": 50
-  }
- ]
+  "id": "W6",
+  "num": 6,
+  "code": "RC-06",
+  "title": "التفاصيل والكود والتطبيقات",
+  "track": "both",
+  "ref": "Foundations Eng. · Bridges Eng. · Dams & Hydraulic Structures (مبسّطة)",
+  "brief": "ما يجعل التصميم قابلًا للتنفيذ: التماسك، التفاصيل، الكود، ومشروع متكامل.",
+  "levels": [
+    {
+      "id": "L6.1",
+      "index": 1,
+      "title": "طول التماسك والتراكب",
+      "brief": "انتقال القوة من الحديد إلى الخرسانة.",
+      "track": "both",
+      "xp_pass": 50,
+      "tier": "basic"
+    },
+    {
+      "id": "L6.2",
+      "index": 2,
+      "title": "تفاصيل التسليح والرسومات التنفيذية",
+      "brief": "قراءة وإنتاج رسومات التسليح.",
+      "track": "both",
+      "xp_pass": 50,
+      "tier": "basic"
+    },
+    {
+      "id": "L6.3",
+      "index": 3,
+      "title": "مقدمة ACI 318 / Eurocode 2",
+      "brief": "فلسفتا التصميم وحدود كل كود.",
+      "track": "both",
+      "xp_pass": 50,
+      "tier": "basic"
+    },
+    {
+      "id": "L6.4",
+      "index": 4,
+      "title": "مشروع تصميم متكامل",
+      "brief": "من البلاطة إلى القاعدة في مسار واحد.",
+      "track": "both",
+      "xp_pass": 50,
+      "tier": "basic"
+    }
+  ]
 }

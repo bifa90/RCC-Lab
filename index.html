@@ -122,6 +122,7 @@ html[dir="rtl"] .screen{animation-name:fadeSlideRTL}
 .chip--ok{border-color:var(--ok);color:var(--ok);opacity:1}
 .chip--bad{border-color:var(--bad);color:var(--bad);opacity:1}
 .chip--warn{border-color:var(--warn);color:var(--warn);opacity:1}
+.chip--adv{border-color:var(--orange);color:var(--orange);opacity:1;background:rgba(231,111,46,.08)}
 
 .bar{height:6px;background:transparent;border:1px solid var(--gray);position:relative;overflow:hidden}
 .bar>i{position:absolute;inset:0 auto 0 0;background:var(--navy);width:0;transition:width .35s ease}
@@ -221,6 +222,7 @@ html[data-theme="dark"] .heat div[data-s="low"]{color:#1A0B09}
 /* الوضع الداكن: نص داكن على أي خلفية فاتحة تظهر من البيانات */
 html[data-theme="dark"] .chip--ok{color:var(--ok);border-color:var(--ok)}
 html[data-theme="dark"] .chip--warn{color:var(--warn);border-color:var(--warn)}
+html[data-theme="dark"] .chip--adv{color:var(--orange);border-color:var(--orange);background:rgba(231,111,46,.12)}
 html[data-theme="dark"] .chip{color:var(--text);border-color:var(--gray)}
 
 /* ─── بطاقة الشرح (Bottom Sheet / Tooltip) ─── */
@@ -650,7 +652,7 @@ function defaultState() {
     levels: {},                  // id -> {state,best,attempts,history,box,nextReview,errors,firstTry}
     xp: 0, badges: {}, streak: { count: 0, last: null, days: [] },
     review: { date: null, done: [] },
-    settings: { theme: "light", fontScale: 1, highContrast: false, motion: true, symbols: true, sound: true },
+    settings: { theme: "light", fontScale: 1, highContrast: false, motion: true, symbols: true, sound: true, hideAdvanced: false },
     stats: {
       answered: 0, correct: 0, quizzes: 0, timeSpent: 0, fast: 0, perfectLevels: 0,
       hardOk: 0, reviews: 0, symbols: 0, lessonsRead: [], noSkip: [], skipped: 0, bestStreak: 0
@@ -711,16 +713,23 @@ const Worlds = {
     this.order = this.list.map(w => w.levels.map(l => l.id)).reduce((a, b) => a.concat(b), []);
     return d;
   },
-  levelInfo(id) { return (this.levels && this.levels[id]) || { id: id, title: id, track: "both" }; },
+  levelInfo(id) { return (this.levels && this.levels[id]) || { id: id, title: id, tier: "basic" }; },
   worldOf(id) { return "W" + id.charAt(1); },
-  /** العوالم الظاهرة حسب المسار */
-  visible() {
-    const track = State.s.profile.track || "civil";
-    return (this.list || []).filter(w => track === "civil" || w.track !== "civil");
+  /** مسار واحد: كل العوالم مرئية للجميع (دمج المسارين) */
+  visible() { return this.list || []; },
+  /** هل المستوى متقدمًا؟ (وسم أساسي/متقدم بدل الحجب) */
+  isAdv(l) { return !!l && l.tier === "advanced"; },
+  /** مستويات العالم الظاهرة — إعداد «إخفاء المتقدم» يخفي المتقدم فقط */
+  shownLevels(w) {
+    const hide = !!State.s.settings.hideAdvanced;
+    return (w.levels || []).filter(l => !(hide && this.isAdv(l)));
+  },
+  /** ترتيب المستويات الظاهرة — يعبر كل العوالم بلا حجب */
+  shownOrder() {
+    return (this.visible() || []).map(w => this.shownLevels(w).map(l => l.id)).reduce((a, b) => a.concat(b), []);
   },
   nextOf(id) {
-    const track = State.s.profile.track || "civil";
-    const visibleIds = this.visible().map(w => w.levels.map(l => l.id)).reduce((a, b) => a.concat(b), []);
+    const visibleIds = this.shownOrder();
     const i = visibleIds.indexOf(id);
     return i >= 0 && i < visibleIds.length - 1 ? visibleIds[i + 1] : null;
   }
@@ -731,7 +740,7 @@ const Prog = {
   isOpen(id) {
     const l = State.level(id);
     if (l.state === "passed" || l.state === "shaky") return true;
-    const order = Worlds.order;
+    const order = Worlds.shownOrder();
     const i = order.indexOf(id);
     if (i <= 0) return true;
     const prev = order[i - 1];
@@ -1276,15 +1285,10 @@ function splashDone() {
   clearTimeout(UI._splashT);
   State.s.profile.splashShown = true; State.save();
   const sp = $("#splash"); if (sp) sp.remove();
-  Router.go(State.s.profile.track ? "tree" : "start");
+  Router.go((State.s.profile.onboarded || State.s.profile.track) ? "tree" : "start");
 }
 
-/* ─────────── اختيار المسار ─────────── */
-function trackStats(t) {
-  const list = (Worlds.list || []).filter(w => t === "civil" || w.track !== "civil");
-  const levels = list.reduce((a, w) => a + (w.levels ? w.levels.length : 0), 0);
-  return { worlds: list.length, levels: levels };
-}
+/* ─────────── مسار واحد (دمج المسارين) ─────────── */
 
 UI.start = async function (host) {
   await Worlds.load();
@@ -1302,29 +1306,27 @@ UI.start = async function (host) {
       '<span class="d">' + h.d + '</span>' +
     '</div>').join("");
 
-  const cards = [
-    { id: "civil", n: "07", t: "مسار المدني",
-      d: "الخرسانة 1 و 2: كمرات · قص · بلاطات · أعمدة · قواعد · تفاصيل.",
-      meta: function () { const s = trackStats("civil"); return s.worlds + " عوالم · " + s.levels + " مستوى"; } },
-    { id: "arch", n: "06", t: "مسار المعماري",
-      d: "الأساسيات وتصميم الكمرات وقراءة الرسوم — دون World 5 (ليس في الخطة).",
-      meta: function () { const s = trackStats("arch"); return s.worlds + " عوالم · " + s.levels + " مستوى"; } }
+  const goalCards = [
+    { id: "civil", n: "01", t: "الهدف: مدني",
+      d: "تصميم الخرسانة الكامل: كمرات · قص · بلاطات · أعمدة · قواعد · تفاصيل." },
+    { id: "arch", n: "02", t: "الهدف: معماري",
+      d: "الأساسيات وتصميم الكمرات وقراءة الرسوم — والتوصيات تركز على ما يخدمك." }
   ].map(c =>
     '<button class="card card--navy" style="text-align:right;display:grid;gap:8px" data-act="set-track" data-track="' + c.id + '">' +
       '<span class="bignum" style="font-size:2.4rem">' + c.n + '</span>' +
       '<span class="h3">' + c.t + '</span>' +
       '<span style="font-size:.82rem;opacity:.8">' + c.d + '</span>' +
-      '<span class="trackmeta"><span>' + c.meta() + '</span></span>' +
+      '<span class="trackmeta"><span>يؤثر على التوصيات فقط — كل العوالم متاحة</span></span>' +
     '</button>').join("");
 
   const cur = track
     ? '<div class="card"><div class="stack">' +
         '<div class="row-b">' +
-          '<span class="kicker">المسار الحالي</span>' +
-          '<span class="chip chip--acc">' + (track === "civil" ? "مدني" : "معماري") + '</span>' +
+          '<span class="kicker">مسار واحد — كل العوالم متاحة للجميع</span>' +
+          '<span class="chip chip--acc">هدفك: ' + (track === "civil" ? "مدني" : "معماري") + '</span>' +
         '</div>' +
-        '<div class="h2">' + (track === "civil" ? "مسار المدني" : "مسار المعماري") + '</div>' +
-        '<p class="lead">حدد نقطة انطلاقك: اختبار تحديد المستوى (3 مراحل، نحو 5 دقائق) أو ابدأ مباشرة من World 0.</p>' +
+        '<div class="h2">خطة التعلّم الموحدة</div>' +
+        '<p class="lead">30 مستوى في 7 عوالم: اقرأ الدرس، اختبر نفسك، ثم راجع المتباعدة — والهدف يوجّه التوصيات فقط.</p>' +
         '<div class="trackmeta"><span>أنهيت ' + doneLv + ' من ' + (Worlds.order.length || 30) + ' مستوى</span>' +
           '<span class="dot-sep">·</span><span>' + (State.s.xp || 0) + ' XP</span></div>' +
         '<div class="btnrow">' +
@@ -1332,11 +1334,12 @@ UI.start = async function (host) {
           '<button class="btn" data-act="start-begin">ابدأ من World 0</button>' +
           '<button class="btn btn--ghost" data-act="go" data-to="tree">خريطة العوالم</button>' +
         '</div>' +
-        '<div><button class="btn btn--sm btn--ghost" data-act="change-track">تغيير المسار</button></div>' +
+        '<div><button class="btn btn--sm btn--ghost" data-act="change-track">تغيير الهدف</button></div>' +
       '</div></div>'
     : '<div class="stack">' +
-        '<div class="kicker">الخطوة 1 من 2 — اختر مسارك الدراسي</div>' +
-        '<div class="grid-2">' + cards + '</div>' +
+        '<div class="kicker">هدفك — يوجّه التوصيات فقط (اختياري)</div>' +
+        '<div class="grid-2">' + goalCards + '</div>' +
+        '<div style="text-align:center"><button class="btn btn--ghost" data-act="skip-goal">ابدأ مباشرة دون تحديد هدف</button></div>' +
       '</div>';
 
   host.innerHTML =
@@ -1353,7 +1356,7 @@ UI.start = async function (host) {
         '<div class="kicker">كيف يعمل التطبيق؟</div>' +
         '<div class="steps3">' + howto + '</div>' +
       '</div>' +
-      '<p style="font-size:.82rem;opacity:.75">يمكن تغيير المسار لاحقًا من الإعدادات. كل التقدم محفوظ على جهازك ويمكن تصديره.</p>' +
+      '<p style="font-size:.82rem;opacity:.75">يمكن تغيير هدفك لاحقًا من الإعدادات — الهدف يؤثر على التوصيات فقط وكل العوالم متاحة للجميع. كل التقدم محفوظ على جهازك ويمكن تصديره.</p>' +
       '<div class="rule"></div>' +
       '<div style="text-align:center;display:grid;gap:2px">' +
         '<span class="kicker">' + APP_NAME + ' · الإصدار ' + APP_VERSION + '</span>' +
@@ -1370,9 +1373,20 @@ UI.tree = async function (host) {
   const doneLevels = Worlds.order.filter(id => ["passed", "shaky"].indexOf(State.level(id).state) >= 0).length;
   const pct = Math.round(doneLevels / Worlds.order.length * 100);
   const dueCount = Prog.due().length;
+  const goal = State.s.profile.track;
+  const rec = goal === "arch"
+    ? '<div class="note">توصية لهدفك (معماري): أكمل المستويات الأساسية أولاً — والمتقدمة (World 5) إثراءً لاحقاً وفق خطتك.</div>'
+    : goal === "civil"
+    ? '<div class="note">توصية لهدفك (مدني): المسار كله في خطتك — تدرّج من الأساسيات إلى المتقدم.</div>'
+    : '<div class="note">مسار واحد يضم كل العوالم. حدّد هدفك من الإعدادات لتتلقى توصيات موجّهة.</div>';
+  const hideNote = State.s.settings.hideAdvanced
+    ? '<div class="note">إعداد «إخفاء المتقدم» مفعّل — المستويات المتقدمة مخفية عن القائمة وتبقى في تقدمك.</div>' : '';
   const blocks = vis.map(w => {
     const p = Prog.worldProgress(w.id);
-    const lvls = w.levels.map((l, i) => {
+    const shown = Worlds.shownLevels(w);
+    if (!shown.length) return "";
+    const allAdv = (w.levels || []).every(l => Worlds.isAdv(l));
+    const lvls = shown.map(l => {
       const st = State.level(l.id);
       const open = Prog.isOpen(l.id);
       const state = ["passed", "shaky"].indexOf(st.state) >= 0 ? st.state : (open ? "open" : "locked");
@@ -1380,14 +1394,15 @@ UI.tree = async function (host) {
         : state === "shaky" ? '<span class="chip chip--warn">هش ' + st.best + '%</span>'
         : state === "open" ? '<span class="chip">متاح</span>'
         : '<span class="chip">مقفل</span>';
+      const tier = Worlds.isAdv(l) ? '<span class="chip chip--adv">متقدم</span>' : '<span class="chip">أساسي</span>';
       const due = (state === "passed" || state === "shaky") && (st.nextReview || 0) <= now()
         ? '<span class="chip chip--acc">مراجعة</span>' : '';
       return '<div class="lvl" data-state="' + state + '">' +
-        '<span class="lvl__n">' + w.num + '.' + (i + 1) + '</span>' +
+        '<span class="lvl__n">' + w.num + '.' + (l.index || 0) + '</span>' +
         '<span class="lvl__t">' +
           (state === "locked" ? esc(l.title) : '<a href="#/lesson/' + l.id + '">' + esc(l.title) + '</a>') +
         '</span>' +
-        '<span class="lvl__s">' + due + chip + '</span>' +
+        '<span class="lvl__s">' + tier + due + chip + '</span>' +
       '</div>';
     }).join("");
     return '<section class="world">' +
@@ -1396,6 +1411,7 @@ UI.tree = async function (host) {
         '<div class="world__meta">' +
           '<div class="h2">' + esc(w.title) + '</div>' +
           '<div class="kicker">' + esc(w.ref) + '</div>' +
+          (allAdv ? '<div style="margin-top:6px"><span class="chip chip--adv">عالم متقدم</span></div>' : '') +
           '<div class="bar" style="margin-top:6px"><i' + (p.pct === 100 ? ' class="ok"' : '') + ' style="width:' + p.pct + '%"></i></div>' +
           '<div class="kicker">' + p.done + ' / ' + p.total + ' مستوى</div>' +
         '</div>' +
@@ -1406,10 +1422,10 @@ UI.tree = async function (host) {
   host.innerHTML =
     '<div class="stack">' +
       '<div class="row-b">' +
-        '<div><div class="kicker">خريطة العوالم — ' + vis.length + ' عوالم</div>' +
-        '<h1 class="h1">' + (State.s.profile.track === "arch" ? "مسار المعماري" : "مسار المهندس المدني") + '</h1></div>' +
+        '<div><div class="kicker">خريطة العوالم — ' + vis.length + ' عوالم · ' + (Worlds.order.length || 30) + ' مستوى · مسار واحد</div>' +
+        '<h1 class="h1">مسار واحد للجميع</h1></div>' +
         '<div style="text-align:left"><div class="bignum" style="font-size:2.6rem">' + pct + '%</div><div class="kicker">الإنجاز</div></div>' +
-      '</div>' +
+      '</div>' + rec + hideNote +
       (dueCount ? '<button class="btn btn--cta btn--block" data-act="go" data-to="review">لديك ' + dueCount + ' مراجعة مستحقة اليوم — ابدأ</button>' : '') +
       (State.s.placement ? '' :
         '<div class="card" style="border-color:var(--orange)"><div class="row-b">' +
@@ -2582,10 +2598,11 @@ UI.settings = async function (host) {
   host.innerHTML =
     '<div class="stack">' +
       '<div class="kicker">الإعدادات</div><h1 class="h1">التفضيلات</h1>' +
-      '<div class="field"><label>المسار الدراسي</label>' +
+      '<div class="field"><label>هدفك (للمساعدة والتوصيات)</label>' +
         '<div class="seg"><button data-act="cfg-track" data-v="civil" aria-pressed="' + (State.s.profile.track === "civil") + '">مدني</button>' +
         '<button data-act="cfg-track" data-v="arch" aria-pressed="' + (State.s.profile.track === "arch") + '">معماري</button></div>' +
-        '<span class="kicker">المسار المعماري يُخفي World 5 تلقائيًا.</span></div>' +
+        '<span class="kicker">مسار واحد يضم كل العوالم (7 عوالم · 30 مستوى) — الهدف يؤثر على التوصيات فقط.</span></div>' +
+      switchRow("إخفاء المستويات المتقدمة", "cfg-hideadv", !!st.hideAdvanced) +
       switchRow("الوضع الليلي", "cfg-theme", st.theme === "dark") +
       switchRow("تباين عالٍ", "cfg-contrast", !!st.highContrast) +
       switchRow("إيقاف الحركات", "cfg-motion", !st.motion) +
@@ -2666,10 +2683,9 @@ const Placement = {
     document.body.classList.add("quiz-mode");
     Router.go("placementrun");
   },
-  /** بعد كل إجابة في المرحلة 2: تحرّك تكيفي */
+  /** بعد كل إجابة في المرحلة 2: تحرّك تكيفي (مسار واحد — بلا تفتيش بالهدف) */
   afterAdaptive(ok) {
-    const cap = State.s.profile.track === "arch" ? 1 : 3;
-    if (ok) { this.curLevel = Math.min(cap, this.curLevel + 1); }
+    if (ok) { this.curLevel = Math.min(3, this.curLevel + 1); }
     else {
       this.errs[this.curLevel]++;
       this.curLevel = Math.max(0, this.curLevel - 1);
@@ -2728,8 +2744,8 @@ const Placement = {
     };
     State.s.placement = detail;
     Prog.setStart(dec.l);
-    // المسار المعماري: إلزام مراجعة World 1
-    if (State.s.profile.track === "arch") { ["L1.1", "L1.2"].forEach(id => { if (State.level(id).state === "locked") State.level(id).state = "open"; }); }
+    // مراجعة World 1 قبل الانطلاق (مسار واحد — للجميع)
+    ["L1.1", "L1.2"].forEach(id => { if (State.level(id).state === "locked") State.level(id).state = "open"; });
     Badges.grant("B01");
     Badges.eval({});
     State.save();
@@ -2764,7 +2780,7 @@ UI.placementresult = async function (host) {
       '<div class="h3">خريطة حرارية لأدائك</div>' +
       '<div class="heat">' + vis.map(w => '<div data-s="' + scoreOf(w.id) + '" title="' + esc(w.title) + '">' + pad2(w.num) + '</div>').join("") + '</div>' +
       '<div class="kicker">أخضر = إتقان · أصفر = متوسط · أحمر = يحتاج أساسيات</div>' +
-      (State.s.profile.track === "arch" ? '<div class="note">مسار المعماري: أضفنا لك مراجعة World 1 (L1.1 و L1.2) قبل الانطلاق.</div>' : '') +
+      '<div class="note">أضفنا لك مراجعة World 1 (L1.1 و L1.2) قبل الانطلاق.</div>' +
       '<div class="btnrow">' +
         '<button class="btn btn--cta" data-act="go" data-to="lesson/' + d.level + '">ابدأ الآن</button>' +
         '<button class="btn" data-act="pl-details">أرني التفاصيل</button>' +
@@ -2883,8 +2899,13 @@ document.addEventListener("click", function (ev) {
     case "go": closeSheet(); Router.go(el.dataset.to); break;
     case "set-track":
       State.s.profile.track = el.dataset.track; State.s.profile.onboarded = true; State.save();
-      Toast.show("المسار: " + (el.dataset.track === "civil" ? "مدني" : "معماري"), "ok");
+      Toast.show("الهدف: " + (el.dataset.track === "civil" ? "مدني" : "معماري") + " — توصيات فقط", "ok");
       Router.render();
+      break;
+    case "skip-goal":
+      State.s.profile.onboarded = true; State.save();
+      Toast.show("مسار واحد — كل العوالم متاحة", "ok");
+      Router.go("tree");
       break;
     case "change-track":
       State.s.profile.track = null; State.s.profile.onboarded = false; State.save();
@@ -3019,7 +3040,9 @@ document.addEventListener("click", function (ev) {
       break;
     }
     case "cfg-track":
-      State.s.profile.track = v; State.save(); Toast.show("تغيّر المسار", "ok"); Router.render(); break;
+      State.s.profile.track = v; State.s.profile.onboarded = true; State.save(); Toast.show("الهدف: " + (v === "civil" ? "مدني" : "معماري") + " — توصيات فقط", "ok"); Router.render(); break;
+    case "cfg-hideadv":
+      State.s.settings.hideAdvanced = v === "1"; State.save(); Toast.show(State.s.settings.hideAdvanced ? "إخفاء المتقدم" : "إظهار كل المستويات", "ok"); Router.render(); break;
     case "cfg-theme":
       State.s.settings.theme = v === "1" ? "dark" : "light"; State.applySettings(); State.save(); Router.render(); break;
     case "cfg-contrast":

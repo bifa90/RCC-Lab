@@ -4,7 +4,7 @@
    ملاحظة: عند فتح index.html مباشرة ببروتوكول file:// لا يعمل
    Service Worker، ولذلك يعتمد التطبيق على نسخ المرآة lib/data/*.js
    ══════════════════════════════════════════════════════════════ */
-const VERSION = "rc-lab-v8";
+const VERSION = "rc-lab-v9";
 const CORE = [
   "./",
   "./index.html",
