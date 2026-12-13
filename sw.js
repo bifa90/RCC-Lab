@@ -4,7 +4,7 @@
    ملاحظة: عند فتح index.html مباشرة ببروتوكول file:// لا يعمل
    Service Worker، ولذلك يعتمد التطبيق على نسخ المرآة lib/data/*.js
    ══════════════════════════════════════════════════════════════ */
-const VERSION = "rc-lab-v7";
+const VERSION = "rc-lab-v8";
 const CORE = [
   "./",
   "./index.html",
@@ -21,7 +21,7 @@ const CORE = [
 ];
 const DATA = [
   "worlds", "lessons", "questions", "explanations", "symbols", "badges",
-  "glossary", "materials", "codes", "placement"
+  "glossary", "materials", "codes", "placement", "cards"
 ].reduce((a, n) => a.concat(["lib/data/" + n + ".json", "lib/data/" + n + ".js"]), []);
 const WORLDS = [0, 1, 2, 3, 4, 5, 6].reduce((a, i) =>
   a.concat(["lib/data/worlds/w" + i + ".json", "lib/data/questions/w" + i + ".json",

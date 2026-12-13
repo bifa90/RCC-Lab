@@ -399,6 +399,9 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
   <span class="mid" id="tbMid">00 / 30</span>
   <span class="end">
     <span id="tbXp" class="mono" title="النقاط">0 XP</span>
+    <button class="iconbtn" data-act="challenge" aria-label="تحدٍّ سريع" title="تحدٍّ سريع «؟»">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 1 1 4 2.5c-.8.4-1.2 1-1.2 1.8v.4"/><path d="M12 17h.01"/></svg>
+    </button>
     <button class="iconbtn" data-act="calc" aria-label="الحاسبة العلمية" title="الحاسبة العلمية">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18"/><path d="M8 7h8"/><path d="M9 11h.01M12 11h.01M15 11h.01M9 14.5h.01M12 14.5h.01M15 14.5h.01M9 18h.01M12 18h.01M15 18h.01"/></svg>
     </button>
@@ -543,7 +546,7 @@ async function idbGet(k) {
 
 /* ─────────── 3) تحميل البيانات (fetch ثم مرآة JS ليعمل بدون سيرفر) ─────────── */
 const DATA_FILES = ["worlds.json", "lessons.json", "explanations.json", "symbols.json",
-  "badges.json", "glossary.json", "materials.json", "codes.json", "placement.json"];
+  "badges.json", "glossary.json", "materials.json", "codes.json", "placement.json", "cards.json"];
 const Data = {
   cache: {},
   async get(name) {
@@ -748,6 +751,10 @@ const Badges = {
       firstTry: Object.keys(s.levels).filter(k => s.levels[k].firstTry).length,
       hours: (st.timeSpent || 0) / 36e5,
       noSkip: (st.noSkip || []).length >= 1,
+      challenges: st.challenges || 0,
+      chWins: st.challengeWins || 0,
+      chPerfect: st.challengePerfect || 0,
+      weakBoost: st.weakBoost || 0,
       world: done,
       lv: passed,
       allWorlds: (Worlds.visible() || []).length > 0 &&
@@ -847,12 +854,20 @@ const Badges = {
     if (C.symbols >= 100) this.grant("B88");   // قارئ رموز
     if (C.noSkip) this.grant("B89");   // لا تخطّي
     if (C.levels >= C.totalLevels && C.xp >= 10000 && C.allWorlds) this.grant("B90");   // ختم الإتقان
+    if (C.challenges >= 1) this.grant("B91");   // أول تحدٍّ
+    if (C.chWins >= 5) this.grant("B92");   // متحدٍّ نشط
+    if (C.chWins >= 15) this.grant("B93");   // متحدٍّ محترف
+    if (C.chWins >= 30) this.grant("B94");   // سيّد التحديات
+    if (C.chWins >= 60) this.grant("B95");   // أسطورة التحديات
+    if (C.weakBoost >= 1) this.grant("B96");   // مُقوِّي الضعف
+    if (C.chPerfect >= 10) this.grant("B97");   // الإتقان المطلق
   }
 };
 
 const BADGE_CATS = {
   start: "البداية", levels: "المستويات", xp: "النقاط", streak: "الأيام المتتالية",
   days: "الأيام النشطة", acc: "الدقة", fast: "السرعة", hard: "الأسئلة الصعبة",
+  challenge: "التحديات «؟»",
   worlds: "العوالم", review: "المراجعة", perfect: "الإتقان", syms: "الرموز",
   lessons: "الدروس", combo: "التتابع", answered: "الأسئلة المجابة",
   firsttry: "من أول محاولة", time: "زمن التعلم", track: "المسار", special: "شارات خاصة"
@@ -1413,6 +1428,7 @@ function renderLessonStep(host) {
       '<div class="rule"></div>' +
       '<div class="row-b">' +
         '<button class="btn btn--sm btn--ghost" data-act="go" data-to="tree">الخريطة</button>' +
+        '<button class="btn btn--sm btn--ghost" data-act="note-open" data-id="' + id + '">📝 ملاحظاتي</button>' +
         '<span class="kicker">اضغط أي رقم أو رمز لترى شرحه ومصدره</span>' +
       '</div>' +
     '</div>';
@@ -1441,7 +1457,8 @@ function renderQuestion(host) {
   const info = Worlds.levelInfo(q.level || s.level);
   const diffLabel = { easy: "سهل", medium: "متوسط", hard: "صعب" }[q.diff] || "";
   const modeTag = s.mode === "review" ? '<span class="chip chip--acc">مراجعة ×2</span>'
-    : (s.mode === "placement" ? '<span class="chip chip--acc">تحديد مستوى</span>' : '');
+    : (s.mode === "placement" ? '<span class="chip chip--acc">تحديد مستوى</span>'
+    : (s.mode === "challenge" ? '<span class="chip chip--acc">تحدٍّ «؟»</span>' : ''));
   host.innerHTML =
     '<div class="stack">' +
       '<div class="qhead">' +
@@ -1458,7 +1475,7 @@ function renderQuestion(host) {
       '<div class="row-b">' +
         '<button class="btn btn--sm btn--ghost" data-act="quit-quiz">خروج</button>' +
         '<span class="kicker">' + esc(info.title || "") + '</span>' +
-        (s.mode === "review" ? '' :
+        ((s.mode === "review" || s.mode === "challenge") ? '' :
           '<button class="btn btn--sm btn--ghost" data-act="skip-q" title="التخطّي لا يؤثر على النسبة">تخطّي ⤼ (' +
           Math.max(0, SKIP_MAX_PASS - (s.skipped || 0)) + ')</button>') +
       '</div>' +
@@ -1547,6 +1564,277 @@ function startClock(q) {
     }, 500);
   }
 }
+
+/* ─────────── المفكرة: دفتر القوانين · بطاقات FSRS · ملاحظاتي ─────────── */
+/** FSRS-6 — نقل أمين لمُجدوِل py-fsrs 6.3.4 (الأوزان الافتراضية) — بلا Fuzz للحتمية */
+const FSRS = {
+  W: [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542],
+  DECAY: -0.1542,
+  MAX: 36500,
+  FACTOR: Math.pow(0.9, 1 / -0.1542) - 1,
+  clampS(s) { return Math.min(Math.max(s, 0.001), this.MAX); },
+  clampD(d) { return Math.min(Math.max(d, 1), 10); },
+  initS(g) { return this.clampS(this.W[g - 1]); },
+  initD(g, clamp) { const d = this.W[4] - Math.exp(this.W[5] * (g - 1)) + 1; return clamp === false ? d : this.clampD(d); },
+  R(S, days) { return Math.pow(1 + this.FACTOR * days / S, this.DECAY); },
+  interval(S) {
+    const iv = Math.round((S / this.FACTOR) * (Math.pow(0.9, 1 / this.DECAY) - 1));
+    return Math.min(this.MAX, Math.max(1, iv));
+  },
+  shortS(S, g) {
+    let inc = Math.exp(this.W[17] * (g - 3 + this.W[18])) * Math.pow(S, -this.W[19]);
+    if (g >= 2) inc = Math.max(inc, 1);
+    return this.clampS(S * inc);
+  },
+  nextD(D, g) {
+    const arg1 = this.initD(4, false);
+    const arg2 = D + (10 - D) * (-(this.W[6] * (g - 3))) / 9;
+    return this.clampD(this.W[7] * arg1 + (1 - this.W[7]) * arg2);
+  },
+  nextS(D, S, Rv, g) {
+    if (g === 1) {
+      const lg = this.W[11] * Math.pow(D, -this.W[12]) * (Math.pow(S + 1, this.W[13]) - 1) * Math.exp((1 - Rv) * this.W[14]);
+      const sh = S / Math.exp(this.W[17] * this.W[18]);
+      return this.clampS(Math.min(lg, sh));
+    }
+    const hp = g === 2 ? this.W[15] : 1;
+    const eb = g === 4 ? this.W[16] : 1;
+    return this.clampS(S * (1 + Math.exp(this.W[8]) * (11 - D) * Math.pow(S, -this.W[9]) * (Math.exp((1 - Rv) * this.W[10]) - 1) * hp * eb));
+  },
+  /** g: 1 نسيت · 2 صعوبة · 3 عرفت · 4 سهل — تُرجع البطاقة بعد الجدولة */
+  review(c, g, t) {
+    t = t || now();
+    const days = c.last ? Math.max(0, (t - c.last) / DAY) : null;
+    const learn = [6e4, 6e5], relearn = [6e5];
+    let S = c.S, D = c.D;
+    const st = (c.st == null ? 0 : c.st), step = (c.step == null ? 0 : c.step);
+    if (S == null || D == null) { S = this.initS(g); D = this.initD(g, true); }
+    else if (days !== null && days < 1) { S = this.shortS(S, g); D = this.nextD(D, g); }
+    else { S = this.nextS(D, S, this.R(S, days || 0), g); D = this.nextD(D, g); }
+    let nSt = st, nStep = step, due;
+    const toReview = () => { nSt = 1; nStep = null; due = t + this.interval(S) * DAY; };
+    if (st === 1) {
+      if (g === 1) {
+        c.lapses = (c.lapses || 0) + 1;
+        nSt = 2; nStep = 0; due = t + relearn[0];
+      } else toReview();
+    } else if (st === 2) {
+      if (g === 1) { nSt = 2; nStep = 0; due = t + relearn[0]; }
+      else if (step + 1 >= relearn.length) toReview();
+      else { nStep = step + 1; due = t + relearn[nStep]; }
+    } else {
+      if (g === 1) { nSt = 0; nStep = 0; due = t + learn[0]; }
+      else if (g === 2) { nSt = 0; due = t + (step === 0 ? (learn[0] + learn[1]) / 2 : learn[Math.min(step, learn.length - 1)]); }
+      else if (g === 3) {
+        if (step + 1 >= learn.length) toReview();
+        else { nSt = 0; nStep = step + 1; due = t + learn[nStep]; }
+      } else toReview();
+    }
+    return {
+      id: c.id, S: S, D: D, st: nSt, step: nStep, due: due, last: t,
+      lapses: c.lapses || 0, reps: (c.reps || 0) + 1,
+      log: (c.log || []).concat([{ t: t, g: g, due: due }]).slice(-20)
+    };
+  }
+};
+
+const Cards = {
+  list: [],
+  async load() {
+    const v = await Data.get("cards.json");
+    this.list = Array.isArray(v) ? v : [];
+    return this.list;
+  },
+  st() { return State.s.cards || (State.s.cards = {}); },
+  get(id) { return this.st()[id] || { id: id, S: null, D: null, st: 0, step: 0, due: 0, last: null, lapses: 0, reps: 0, log: [] }; },
+  save(card) { this.st()[card.id] = card; State.save(); },
+  dueList(t) {
+    t = t || now();
+    return this.list.filter(c => { const s = this.st()[c.id]; return !!s && s.due <= t; });
+  },
+  newList(limit) {
+    const day = new Date().toDateString();
+    const nd = State.s.cardNewDay || (State.s.cardNewDay = { date: day, count: 0 });
+    if (nd.date !== day) { nd.date = day; nd.count = 0; }
+    const fresh = this.list.filter(c => !this.st()[c.id]);
+    return shuffle(fresh).slice(0, Math.max(0, limit - nd.count));
+  },
+  markNew(n) {
+    const day = new Date().toDateString();
+    const nd = State.s.cardNewDay || (State.s.cardNewDay = { date: day, count: 0 });
+    if (nd.date !== day) { nd.date = day; nd.count = 0; }
+    nd.count += n;
+    State.save();
+  }
+};
+
+const NEW_CARDS_PER_DAY = 5;
+UI._nb = { tab: "rules", q: "", kind: "all", lesson: null };
+UI._drill = null;
+
+UI.notebook = async function (host) {
+  await Cards.load();
+  const nb = UI._nb;
+  const tabs = [["rules", "📚 دفتر القوانين"], ["review", "🃏 مراجعة اليوم"], ["notes", "📝 ملاحظاتي"]];
+  host.innerHTML =
+    '<div class="stack">' +
+      '<div class="kicker">المفكرة</div>' +
+      '<h1 class="h1">القوانين والمراجعة</h1>' +
+      '<div class="seg">' + tabs.map(t =>
+        '<button data-act="nb-tab" data-v="' + t[0] + '" aria-pressed="' + (nb.tab === t[0]) + '">' + t[1] + '</button>').join("") + '</div>' +
+      '<div id="nbBody"></div>' +
+      '<div class="rule"></div>' +
+      '<div class="row-b"><button class="btn btn--sm btn--ghost" data-act="go" data-to="tree">الخريطة</button>' +
+      '<span class="kicker">المجدوِل: FSRS — مراجعاتك تُجدول حسب منحنى النسيان</span></div>' +
+    '</div>';
+  renderNbTab();
+};
+
+function renderNbTab() {
+  const host = $("#nbBody");
+  if (!host) return;
+  const nb = UI._nb;
+  if (nb.tab === "rules") {
+    const q = (nb.q || "").trim().toLowerCase();
+    const items = Cards.list.filter(c => {
+      if (nb.kind !== "all" && c.kind !== nb.kind) return false;
+      if (!q) return true;
+      return (c.front + " " + c.back + " " + (c.sym || "") + " " + (c.lesson || "")).toLowerCase().indexOf(q) >= 0;
+    });
+    host.innerHTML =
+      '<div class="stack-t">' +
+        '<input class="numinput" id="nbSearch" placeholder="ابحث عن رمز أو قانون… (مثال: σ أو عزم)" value="' + esc(nb.q || "") + '">' +
+        '<div class="seg">' + [["all", "الكل"], ["symbol", "رموز"], ["law", "قوانين"]].map(k =>
+          '<button data-act="nb-kind" data-v="' + k[0] + '" aria-pressed="' + (nb.kind === k[0]) + '">' + k[1] + '</button>').join("") + '</div>' +
+        '<div class="kicker">' + items.length + ' بطاقة</div>' +
+        items.slice(0, 80).map(c =>
+          '<div class="card"><div class="stack-t">' +
+            '<div class="row-b"><span class="kicker">' + (c.kind === "symbol" ? "رمز" : "قانون") + (c.lesson ? " · " + esc(c.lesson) : "") + '</span>' +
+            (c.unit ? '<span class="chip">' + esc(c.unit) + '</span>' : '') + '</div>' +
+            '<div class="h3 mono">' + esc(c.kind === "symbol" ? c.sym : c.front) + '</div>' +
+            '<p style="font-size:.9rem;opacity:.92">' + esc(c.back) + '</p>' +
+            (c.lesson ? '<div class="btnrow"><button class="btn btn--sm btn--ghost" data-act="go" data-to="lesson/' + esc(c.lesson) + '">الدرس</button></div>' : '') +
+          '</div></div>').join("") +
+        (items.length > 80 ? '<div class="kicker">أُظهرت أول 80 بطاقة — دقّق البحث لتضييق النتائج.</div>' : '') +
+      '</div>';
+    const s = $("#nbSearch");
+    if (s) s.addEventListener("input", () => { UI._nb.q = s.value; renderNbTab(); $("#nbSearch").focus(); });
+    return;
+  }
+  if (nb.tab === "review") {
+    const d = UI._drill;
+    if (!d) {
+      const due = Cards.dueList();
+      const fresh = Cards.newList(NEW_CARDS_PER_DAY);
+      const queue = shuffle(due.slice()).concat(fresh).slice(0, 12);
+      if (!queue.length) {
+        host.innerHTML =
+          '<div class="card"><div class="empty">لا بطاقات مستحقة اليوم ✔<br>' +
+          '<span style="font-size:.82rem">راجع غدًا أو أضف بطاقات جديدة من دفتر القوانين. ' +
+          'المคณะกรรม: ' + Cards.list.length + ' بطاقة · اليوم: ' + ((State.s.cardNewDay || {}).count || 0) + ' جديدة.</span></div></div>';
+        return;
+      }
+      UI._drill = { queue: queue, i: 0, revealed: false, rated: 0, dueCount: due.length, freshCount: fresh.length };
+      Cards.markNew(fresh.length);
+      renderNbTab();
+      return;
+    }
+    if (d.i >= d.queue.length) {
+      const mins = d.queue.map(c => Cards.get(c.id).due).filter(Boolean);
+      host.innerHTML =
+        '<div class="card"><div class="stack-t">' +
+          '<div class="h2">اكتملت الجرعة ✔</div>' +
+          '<p>راجعت <b>' + d.rated + '</b> بطاقة (' + d.dueCount + ' مستحقة · ' + d.freshCount + ' جديدة).</p>' +
+          '<div class="btnrow"><button class="btn btn--cta" data-act="nb-reset">جولة جديدة</button>' +
+          '<button class="btn btn--ghost" data-act="nb-tab" data-v="rules">دفتر القوانين</button></div>' +
+        '</div></div>';
+      UI._drill = null;
+      return;
+    }
+    const c = d.queue[d.i];
+    const deck = Cards.get(c.id);
+    host.innerHTML =
+      '<div class="card"><div class="stack-t">' +
+        '<div class="row-b"><span class="kicker">' + (c.kind === "symbol" ? "رمز" : "قانون") + ' · ' + (d.i + 1) + ' / ' + d.queue.length + '</span>' +
+        '<span class="chip' + (c.kind === "symbol" ? '' : ' chip--acc') + '">' + (deck.last ? "مراجعة" : "جديدة") + '</span></div>' +
+        '<div class="h2 mono">' + esc(c.kind === "symbol" ? c.sym : c.front) + '</div>' +
+        (d.revealed
+          ? '<div class="eq">' + esc(c.back) + '</div>' +
+            (c.lesson ? '<button class="btn btn--sm btn--ghost" data-act="go" data-to="lesson/' + esc(c.lesson) + '">درس ' + esc(c.lesson) + '</button>' : '') +
+            '<div class="btnrow" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">' +
+              [[1, "نسيت", ""], [2, "صعوبة", ""], [3, "عرفت", "btn--cta"], [4, "سهل", ""]].map(b =>
+                '<button class="btn ' + b[2] + '" data-act="card-rate" data-v="' + b[0] + '">' + b[1] + '</button>').join("") +
+            '</div>' +
+            '<div class="kicker">FSRS: الاسترجاع الآن يثبّت المعلومة في الذاكرة البعيدة.</div>'
+          : '<button class="btn btn--cta" data-act="card-reveal">أظهر الإجابة</button>') +
+      '</div></div>';
+    return;
+  }
+  // ملاحظاتي
+  const notes = State.s.notes || (State.s.notes = {});
+  const keys = Object.keys(notes).filter(k => notes[k]);
+  const sel = nb.lesson || keys[0] || (Worlds.order || [])[0];
+  host.innerHTML =
+    '<div class="stack-t">' +
+      (keys.length ? '<div class="h3">ملاحظاتك (' + keys.length + ')</div>' +
+        keys.map(k => '<div class="card"><div class="stack-t">' +
+          '<div class="row-b"><span class="kicker">' + esc(k) + ' · ' + esc((Worlds.levelInfo(k) || {}).title || "") + '</span>' +
+          '<button class="btn btn--sm btn--ghost" data-act="note-edit" data-id="' + esc(k) + '">تحرير</button></div>' +
+          '<p style="font-size:.9rem;opacity:.9">' + esc(notes[k]) + '</p></div>').join("")
+        : '<div class="kicker">لا ملاحظات بعد — اكتب أول ملاحظة من أي درس.</div>') +
+      '<div class="rule"></div>' +
+      '<div class="h3">ملاحظة جديدة</div>' +
+      '<select class="numinput" id="noteLvl">' + (Worlds.order || []).map(id =>
+        '<option value="' + id + '"' + (id === sel ? " selected" : "") + '>' + id + ' — ' + esc((Worlds.levelInfo(id) || {}).title || "") + '</option>').join("") + '</select>' +
+      '<textarea class="numinput" id="noteTxt" rows="4" placeholder="اكتب ملاحظتك هنا… (مثال: تذكّر توحيد الوحدات قبل σ = P/A)">' + esc(notes[sel] || "") + '</textarea>' +
+      '<div class="btnrow"><button class="btn btn--cta" data-act="note-save">حفظ الملاحظة</button>' +
+      (notes[sel] ? '<button class="btn btn--ghost" data-act="note-del" data-id="' + esc(sel) + '">حذف</button>' : '') + '</div>' +
+    '</div>';
+}
+
+function drillRate(g) {
+  const d = UI._drill;
+  if (!d || d.i >= d.queue.length) return;
+  const c = d.queue[d.i];
+  const updated = FSRS.review(Cards.get(c.id), g);
+  Cards.save(updated);
+  d.rated++;
+  d.revealed = false;
+  d.i++;
+  renderNbTab();
+}
+
+/* ─────────── تحدي «؟» ─────────── */
+const Challenge = {
+  fromWeak: false,
+  async start() {
+    const order = (Worlds.order || []).filter(id => State.level(id).state !== "locked");
+    // قبل تحديد المستوى تكون كل المستويات مقفلة — التحدي يبدأ من L0.1 افتراضيًا
+    const base = order.length ? order : (Worlds.order || []).slice(0, 1);
+    if (!base.length) { Toast.show("لا توجد مستويات متاحة بعد", "warn"); return; }
+    const weak = order.filter(id => { const l = State.level(id); return l.state === "shaky" || (l.errors || 0) > 0; });
+    const pool = shuffle(weak.length ? weak : base);
+    const pick = pool.slice(0, 2);
+    let qs = [];
+    for (const id of pick) {
+      const sub = await Bank.drawSession(id, { easy: 1, medium: 2, hard: 1 });
+      qs = qs.concat(sub.map(q => q));
+    }
+    qs = shuffle(qs).slice(0, 4);
+    if (!qs.length) { Toast.show("لا توجد أسئلة متاحة لهذه المستويات بعد", "warn"); return; }
+    this.fromWeak = weak.length > 0 && pick.every(id => weak.indexOf(id) >= 0);
+    Session.start(pick[0], qs, "challenge", {});
+    State.s.stats.challenges = (State.s.stats.challenges || 0) + 1;
+    document.body.classList.add("quiz-mode");
+    State.save();
+    Router.go("challenge");
+  }
+};
+UI.challenge = async function (host) {
+  if (!Session.cur) { Challenge.start(); return; }
+  document.body.classList.add("quiz-mode");
+  renderQuestion(host);
+};
 
 /* ─────────── الحاسبة العلمية ─────────── */
 function CalcEval(s) {
@@ -1994,6 +2282,24 @@ async function finishQuiz() {
     return;
   }
   if (s.mode === "placement") { Placement.step(sum); return; }
+  if (s.mode === "challenge") {
+    const st = State.s.stats;
+    let earned = sum.xp;
+    const perfect = sum.pct === 100;
+    const won = sum.pct >= 75;
+    if (won) st.challengeWins = (st.challengeWins || 0) + 1;
+    if (perfect) { st.challengePerfect = (st.challengePerfect || 0) + 1; earned += 40; }
+    if (perfect && Challenge.fromWeak) st.weakBoost = (st.weakBoost || 0) + 1;
+    State.addXp(earned);
+    updateStreak();
+    Badges.eval({});
+    State.log("تحدٍّ «؟»: " + sum.correct + "/" + s.qs.length + (perfect ? " (إتقان كامل)" : ""));
+    State.save();
+    UI._lastResult = { sum: sum, earned: earned, qs: s.qs, answers: s.answers, level: s.level, challenge: true, perfect: perfect, fromWeak: Challenge.fromWeak };
+    Session.cur = null;
+    Router.go("result/" + s.level);
+    return;
+  }
   // اختبار مستوى عادي
   const l = State.level(s.level);
   const ids = s.qs.map(q => q.id);
@@ -2063,11 +2369,13 @@ UI.result = async function (host, r) {
   const nextId = Worlds.nextOf(R.level);
   host.innerHTML =
     '<div class="stack">' +
-      '<div class="kicker">نتيجة ' + esc(R.level) + " · " + esc(info.title || "") + '</div>' +
+      '<div class="kicker">' + (R.challenge ? 'نتيجة التحدي «؟»' : 'نتيجة ' + esc(R.level) + " · " + esc(info.title || "")) + '</div>' +
       '<div class="score">' +
         '<div class="bignum ' + (sum.passed ? "" : "bignum--acc") + '">' + sum.pct + '<span style="font-size:.35em">%</span></div>' +
         '<div class="stack-t">' +
-          '<div class="h2">' + (sum.passed ? (sum.shaky ? "اجتياز — لكن المستوى «هش»" : "اجتياز ✔") : "لم تبلغ عتبة 80%") + '</div>' +
+          '<div class="h2">' + (R.challenge
+            ? (R.perfect ? "إتقان كامل! ⚡" : (sum.pct >= 75 ? "أداء جيد — أُحتسب تحدي متقن ✔" : "تحتاج مزيداً من التدريب"))
+            : (sum.passed ? (sum.shaky ? "اجتياز — لكن المستوى «هش»" : "اجتياز ✔") : "لم تبلغ عتبة 80%")) + '</div>' +
           '<div class="row">' +
             '<span class="chip">' + sum.correct + ' / ' + (sum.graded != null ? sum.graded : sum.total) + ' صحيحة</span>' +
             (sum.skipped ? '<span class="chip chip--acc">تخطّي: ' + sum.skipped + '</span>' : '') +
@@ -2077,15 +2385,24 @@ UI.result = async function (host, r) {
           '</div>' +
         '</div>' +
       '</div>' +
-      (sum.shaky ? '<div class="note">أجبت على أقل من 3 أسئلة صعبة بشكل صحيح. المستوى مُوسم «هش» وسيُعاد بعد 7 أيام في المراجعة — راجع الدرس ثم أعد الاختبار.</div>' : '') +
-      (sum.tooManySkips ? '<div class="note">تخطّيت ' + sum.skipped + ' أسئلة — الحد المسموح للاجتياز هو ' + SKIP_MAX_PASS +
-        '. أعد المحاولة مع الإجابة على الأسئلة بدل تخطّيها.</div>' : '') +
-      (!sum.passed ? '<div class="note">راجع الدرس ثم أعد المحاولة؛ الأسئلة تتغير في كل محاولة ولا تتكرر خلال آخر 3 محاولات.</div>' : '') +
+      (R.challenge
+        ? (R.perfect
+          ? '<div class="note">' + (R.fromWeak ? '🛡️ جولة مسحوبة من نقاط ضعفك أُتقنت بنسبة 100% — مكافأة الإتقان +40 XP.' : 'أتقنت الجولة كاملة — مكافأة الإتقان +40 XP.') + '</div>'
+          : (sum.pct >= 75 ? '' : '<div class="note">الجولة مسحوبة من ' + (R.fromWeak ? 'نقاط ضعفك' : 'مستوياتك') + ' — راجع ما أخطأت فيه ثم تحدَّ مجدداً.</div>'))
+        : '') +
+      (R.challenge ? '' : (sum.shaky ? '<div class="note">أجبت على أقل من 3 أسئلة صعبة بشكل صحيح. المستوى مُوسم «هش» وسيُعاد بعد 7 أيام في المراجعة — راجع الدرس ثم أعد الاختبار.</div>' : '')) +
+      (R.challenge ? '' : (sum.tooManySkips ? '<div class="note">تخطّيت ' + sum.skipped + ' أسئلة — الحد المسموح للاجتياز هو ' + SKIP_MAX_PASS +
+        '. أعد المحاولة مع الإجابة على الأسئلة بدل تخطّيها.</div>' : '')) +
+      (R.challenge ? '' : (!sum.passed ? '<div class="note">راجع الدرس ثم أعد المحاولة؛ الأسئلة تتغير في كل محاولة ولا تتكرر خلال آخر 3 محاولات.</div>' : '')) +
       '<div class="btnrow">' +
-        (nextId && sum.passed ? '<button class="btn btn--cta" data-act="go" data-to="lesson/' + nextId + '">المستوى التالي</button>' : '') +
-        '<button class="btn" data-act="start-quiz" data-id="' + R.level + '">إعادة المحاولة</button>' +
-        '<button class="btn btn--ghost" data-act="go" data-to="lesson/' + R.level + '">مراجعة الدرس</button>' +
-        '<button class="btn btn--ghost" data-act="go" data-to="tree">الخريطة</button>' +
+        (R.challenge
+          ? '<button class="btn btn--cta" data-act="challenge">تحدٍّ جديد «؟»</button>' +
+            '<button class="btn btn--ghost" data-act="go" data-to="lesson/' + R.level + '">مراجعة الدرس</button>' +
+            '<button class="btn btn--ghost" data-act="go" data-to="tree">الخريطة</button>'
+          : (nextId && sum.passed ? '<button class="btn btn--cta" data-act="go" data-to="lesson/' + nextId + '">المستوى التالي</button>' : '') +
+            '<button class="btn" data-act="start-quiz" data-id="' + R.level + '">إعادة المحاولة</button>' +
+            '<button class="btn btn--ghost" data-act="go" data-to="lesson/' + R.level + '">مراجعة الدرس</button>' +
+            '<button class="btn btn--ghost" data-act="go" data-to="tree">الخريطة</button>') +
       '</div>' +
       (missed.length ? '<div class="rule"></div><div class="h2">راجع ما أخطأت فيه (' + missed.length + ')</div>' : '') +
       missed.map((q, k) => {
@@ -2132,6 +2449,9 @@ UI.review = async function (host) {
       (upcoming.length ? '<div class="rule"></div><div class="h3">القادمة</div>' +
         upcoming.map(u => '<div class="row-b"><span>' + esc(u.id) + '</span><span class="chip">' + fmtDate(u.t) + '</span></div>').join("") : '') +
       '<div class="rule"></div>' +
+      '<div class="btnrow">' +
+        '<button class="btn btn--cta" data-act="notebook">📚 المفكرة — القوانين والبطاقات</button>' +
+      '</div>' +
       '<div class="grid-3">' + INTERVALS.map((d, i) => '<div class="card" style="text-align:center"><div class="bignum" style="font-size:1.8rem">' + d + '</div><div class="kicker">يوم — صندوق ' + (i + 1) + '</div></div>').join("") + '</div>' +
     '</div>';
 };
@@ -2226,6 +2546,7 @@ UI.settings = async function (host) {
       '<div class="rule"></div>' +
       '<div class="btnrow">' +
         '<button class="btn" data-act="go" data-to="placement">إعادة اختبار تحديد المستوى</button>' +
+        '<button class="btn btn--ghost" data-act="notebook">المفكرة</button>' +
         '<button class="btn btn--ghost" data-act="export">تصدير التقدم</button>' +
         '<button class="btn btn--ghost" data-act="import">استيراد</button>' +
       '</div>' +
@@ -2660,6 +2981,37 @@ document.addEventListener("click", function (ev) {
       if (on) { Snd.init(); Snd.ok(); Toast.show("الأصوات مفعّلة", "ok"); } else Toast.show("الأصوات متوقفة");
       break;
     }
+    case "challenge": Challenge.start(); break;
+    case "notebook": Router.go("notebook"); break;
+    case "nb-tab": UI._nb.tab = el.dataset.v; UI._drill = null; renderNbTab(); break;
+    case "nb-kind": UI._nb.kind = el.dataset.v; renderNbTab(); break;
+    case "nb-reset": UI._drill = null; renderNbTab(); break;
+    case "card-reveal": if (UI._drill) { UI._drill.revealed = true; renderNbTab(); } break;
+    case "card-rate": drillRate(parseInt(el.dataset.v, 10)); break;
+    case "note-open": UI._nb.tab = "notes"; UI._nb.lesson = el.dataset.id; Router.go("notebook"); break;
+    case "note-edit": UI._nb.tab = "notes"; UI._nb.lesson = el.dataset.id; renderNbTab(); break;
+    case "note-save": {
+      const lv = $("#noteLvl") ? $("#noteLvl").value : null;
+      const tx = $("#noteTxt") ? $("#noteTxt").value.trim() : "";
+      if (lv && tx) {
+        const notes = State.s.notes || (State.s.notes = {});
+        notes[lv] = tx;
+        State.save();
+        Toast.show("حُفظت الملاحظة", "ok");
+      } else if (lv && !tx) {
+        Toast.show("الملاحظة فارغة", "warn");
+      }
+      renderNbTab();
+      break;
+    }
+    case "note-del": {
+      const notes = State.s.notes || (State.s.notes = {});
+      delete notes[el.dataset.id];
+      State.save();
+      UI._nb.lesson = null;
+      renderNbTab();
+      break;
+    }
     case "calc": Calc.open(); break;
     case "calc-close": Calc.close(); break;
     case "calc-key": Calc.key(el.dataset.v); break;
@@ -2721,7 +3073,7 @@ async function startLevelQuiz(id) {
   if (typeof State.s.settings.sound !== "boolean") State.s.settings.sound = true;
   // منح الشارات المستحقّة عن التقدّم السابق (الشارات تُحسب من الإحصاءات التراكمية)
   Badges.eval({ boot: true }); State.save();
-  window.RCLAB = { State: State, Worlds: Worlds, Data: Data, Router: Router, Session: Session, Bank: Bank, Prog: Prog, LSok: LS.ok, Badges: Badges, Snd: Snd, UI: UI, APP_VERSION: APP_VERSION, APP_DEV: APP_DEV };
+  window.RCLAB = { State: State, Worlds: Worlds, Data: Data, Router: Router, Session: Session, Bank: Bank, Prog: Prog, LSok: LS.ok, Badges: Badges, Snd: Snd, UI: UI, FSRS: FSRS, Cards: Cards, Challenge: Challenge, APP_VERSION: APP_VERSION, APP_DEV: APP_DEV };
   const brandEl = $("#tbBrand");
   if (brandEl) brandEl.innerHTML = logoSVG(22, "brandmark");
   if ("serviceWorker" in navigator && location.protocol !== "file:") {

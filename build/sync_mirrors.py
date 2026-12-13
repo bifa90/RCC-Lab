@@ -13,9 +13,9 @@ def main():
     n = 0
     for jp in sorted(glob.glob(os.path.join(DATA, "**", "*.json"), recursive=True)):
         rel = os.path.relpath(jp, DATA).replace(os.sep, "/")
-        mp = jp[:-5] + ".js"
-        if not os.path.exists(mp):
+        if rel.startswith("worlds/w"):   # ملفات العوالم بلا مرايا (وفق بنية الحزمة)
             continue
+        mp = jp[:-5] + ".js"
         obj = json.load(open(jp, encoding="utf-8"))
         payload = json.dumps(obj, ensure_ascii=False)
         with open(mp, "w", encoding="utf-8") as f:
